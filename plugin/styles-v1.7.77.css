@@ -5506,6 +5506,33 @@ button:disabled {
   opacity: 0.48;
 }
 
+.uxp-painted-button {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  user-select: none;
+}
+
+.uxp-painted-button:hover:not([aria-disabled="true"]) {
+  opacity: 0.96;
+}
+
+.uxp-painted-button:active:not([aria-disabled="true"]) {
+  opacity: 0.9;
+}
+
+.uxp-painted-button[aria-disabled="true"],
+.island-select-control.is-disabled > .island-select-trigger,
+.island-select-option[aria-disabled="true"] {
+  cursor: default !important;
+  opacity: 0.48;
+}
+
+.uxp-painted-button:focus,
+.island-select-trigger:focus,
+.island-select-option:focus {
+  outline: 0;
+}
+
 .is-hidden {
   display: none !important;
 }
@@ -15669,4 +15696,306 @@ body > #appShell,
     url("assets/animal-island-ui/images/content-bg.jpg") !important;
   background-position: center top !important;
   background-size: cover !important;
+}
+
+#editorWorkspace > .source-card > .reference-strip > #referenceList:not(.has-references) > #referenceAddWrap > #referenceAdd {
+  background: #effaf4 !important;
+  background-color: #effaf4 !important;
+}
+
+.reference-source-menu > .uxp-painted-button {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 27px !important;
+  height: 27px !important;
+  max-height: 27px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex: 0 0 27px !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 4px !important;
+  color: var(--ink) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-align: center !important;
+  cursor: pointer !important;
+}
+
+.reference-source-menu > .uxp-painted-button:hover:not([aria-disabled="true"]),
+.reference-source-menu > .uxp-painted-button:focus:not([aria-disabled="true"]) {
+  color: var(--ink-strong) !important;
+  background: rgba(255, 255, 255, 0.55) !important;
+  opacity: 1 !important;
+}
+
+.reference-source-menu > .uxp-painted-button:active:not([aria-disabled="true"]) {
+  color: #286c56 !important;
+  background: #e8f6ed !important;
+}
+
+.reference-source-menu > .uxp-painted-button[aria-disabled="true"] {
+  cursor: default !important;
+  opacity: 0.48 !important;
+}
+
+#editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap {
+  position: relative !important;
+  overflow: hidden !important;
+  border: 1px solid #70aa95 !important;
+  border-radius: 6px !important;
+  background: #effaf4 !important;
+}
+
+#editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap > #referenceAdd {
+  position: absolute !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: auto !important;
+  left: 0 !important;
+  z-index: 10 !important;
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 17px !important;
+  min-height: 17px !important;
+  max-height: 17px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: #4f8e75 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+}
+
+#editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap > #referenceAdd > #referenceCount {
+  position: static !important;
+  display: block !important;
+  transform: none !important;
+  color: #4f8e75 !important;
+  font-size: 8px !important;
+  line-height: 15px !important;
+  text-align: center !important;
+}
+
+#editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap > #referenceSourceMenu {
+  position: absolute !important;
+  top: 17px !important;
+  right: 1px !important;
+  bottom: 1px !important;
+  left: 1px !important;
+  z-index: 5 !important;
+  display: flex !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 0 1px !important;
+  flex-direction: column !important;
+  justify-content: space-evenly !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+#editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap > #referenceSourceMenu > .uxp-painted-button {
+  position: relative !important;
+  display: flex !important;
+  width: 100% !important;
+  min-height: 20px !important;
+  height: 20px !important;
+  max-height: 20px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex: 0 0 20px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 3px !important;
+  color: #725d42 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 8px !important;
+  font-weight: 700 !important;
+  line-height: 20px !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+}
+
+#editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap > #referenceSourceMenu > .uxp-painted-button:hover:not([aria-disabled="true"]),
+#editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap > #referenceSourceMenu > .uxp-painted-button:focus:not([aria-disabled="true"]) {
+  color: #376b5d !important;
+  background: rgba(255, 255, 255, 0.72) !important;
+}
+
+html,
+body,
+body *,
+#appShell,
+#appShell * {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+*::-webkit-scrollbar,
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-thumb,
+*::-webkit-scrollbar-corner,
+*::-webkit-scrollbar-button {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+
+
+#editorWorkspace .prompt-editor-actions > button,
+#outfitInsert {
+  text-align: center !important;
+  text-indent: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+#editorWorkspace > .prompt-card > .prompt-actions-row > .favorite-prompt-control { gap: 5px !important; }
+#editorWorkspace .prompt-library-slot .island-select-trigger,
+#editorWorkspace .prompt-library-slot .island-select-value { font-size: 12px !important; }
+
+#editorWorkspace .layer-selection-control {
+  display: inline-flex !important; flex: 0 0 auto !important; align-items: center !important; justify-content: center !important;
+  gap: 4px !important; min-height: 24px !important; color: #725d42 !important; font-size: 10px !important; white-space: nowrap !important; cursor: pointer !important;
+}
+#editorWorkspace .layer-selection-control > input { position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0 !important; }
+#editorWorkspace .layer-selection-switch { position: relative !important; display: inline-block !important; width: 22px !important; height: 12px !important; border: 1px solid #91b5a4 !important; border-radius: 8px !important; background: #e5eee8 !important; }
+#editorWorkspace .layer-selection-switch > span { position: absolute !important; top: 1px !important; left: 1px !important; width: 8px !important; height: 8px !important; border-radius: 50% !important; background: #fff !important; box-shadow: 0 0 1px #52665a !important; }
+#editorWorkspace .layer-selection-control > input:checked + .layer-selection-switch { border-color: #0aa894 !important; background: #18b9a6 !important; }
+#editorWorkspace .layer-selection-control > input:checked + .layer-selection-switch > span { left: 11px !important; }
+#editorWorkspace #editorMorePanel .parameter-row > .parameter-field > span,
+#editorWorkspace #editorMorePanel .parameter-row > .parameter-field > .island-select-control .island-select-value,
+#editorWorkspace #editorMorePanel .parameter-row > .parameter-field > .island-select-control > .island-select-trigger { font-size: 11px !important; }
+.result-history-pagination > #resultHistoryPrevious,
+.result-history-pagination > #resultHistoryNext { display: none !important; }
+
+
+/* Keep the prompt picker and its automatic layer switch in separate, stable slots. */
+#editorWorkspace > section.prompt-card > div.prompt-actions-row > .favorite-prompt-control {
+  flex: 0 0 194px !important; width: 194px !important; min-width: 194px !important; gap: 4px !important; overflow: visible !important;
+}
+#editorWorkspace > section.prompt-card > div.prompt-actions-row > .favorite-prompt-control > #favoritePrompt {
+  flex: 0 0 28px !important; width: 28px !important; min-width: 28px !important; max-width: 28px !important;
+}
+#editorWorkspace > section.prompt-card > div.prompt-actions-row > .favorite-prompt-control > .prompt-library-slot {
+  flex: 1 1 88px !important; width: 88px !important; min-width: 78px !important; max-width: 88px !important;
+}
+#editorWorkspace .layer-selection-control {
+  flex: 0 0 68px !important; width: 68px !important; min-width: 68px !important; max-width: 68px !important;
+  height: 28px !important; min-height: 28px !important; padding: 0 3px !important; box-sizing: border-box !important; gap: 4px !important; font-size: 9px !important;
+}
+#editorWorkspace > section.prompt-card > div.prompt-actions-row > .prompt-inline-switches { flex: 1 1 206px !important; min-width: 0 !important; }
+#editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap > #referenceAdd > #referenceCount {
+  color: #3f8068 !important; font-size: 10px !important; font-weight: 700 !important; line-height: 16px !important;
+}
+#editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap > #referenceSourceMenu > .uxp-painted-button {
+  min-height: 22px !important; height: 22px !important; max-height: 22px !important; flex: 0 0 22px !important;
+  margin: 1px 2px !important; border: 1px solid #c7dfd1 !important; border-radius: 4px !important;
+  color: #426c58 !important; background: rgba(255,255,255,.78) !important; font-size: 10px !important; font-weight: 600 !important; line-height: 20px !important;
+}
+#editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap > #referenceSourceMenu > .uxp-painted-button:hover:not([aria-disabled="true"]),
+#editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap > #referenceSourceMenu > .uxp-painted-button:focus:not([aria-disabled="true"]) {
+  border-color: #72b597 !important; color: #286c56 !important; background: #e8f6ed !important;
+}
+
+
+/* Compact Photoshop panels need a second row instead of clipping inline tools. */
+@media (max-width: 380px) {
+  #editorWorkspace > .source-card #referenceEmptyHint { display: none !important; visibility: hidden !important; }
+  #editorWorkspace > .prompt-card > .prompt-actions-row { flex-wrap: wrap !important; row-gap: 5px !important; }
+  #editorWorkspace > section.prompt-card > div.prompt-actions-row > .favorite-prompt-control {
+    flex: 0 0 194px !important; width: 194px !important; min-width: 194px !important; max-width: 100% !important; margin-right: 0 !important;
+  }
+  #editorWorkspace > section.prompt-card > div.prompt-actions-row > .prompt-inline-switches {
+    flex: 1 0 100% !important; width: 100% !important; min-width: 0 !important; height: 28px !important;
+  }
+  #editorWorkspace > section.prompt-card > div.prompt-actions-row > .prompt-inline-switches > label.precision-row {
+    min-width: 0 !important; margin-right: 3px !important; padding: 0 1px !important; font-size: 8px !important;
+  }
+  #editorWorkspace > section.prompt-card > div.prompt-actions-row > .prompt-inline-switches > label#maskFeatherControl { flex-basis: 48px !important; }
+  #editorWorkspace > section.prompt-card > div.prompt-actions-row > .prompt-inline-switches > label#optimizePromptToggle { flex-basis: 78px !important; min-width: 0 !important; }
+  #editorWorkspace > .prompt-card > .prompt-editor-actions { flex-wrap: wrap !important; row-gap: 3px !important; }
+  #editorWorkspace .prompt-editor-actions > button {
+    flex: 1 1 calc(50% - 4px) !important; width: calc(50% - 4px) !important; min-width: 0 !important; margin: 0 3px 0 0 !important;
+  }
+}
+
+
+/* The empty reference frame is a three-action picker, not a counter tile. */
+#editorWorkspace > .source-card #referenceEmptyHint { display: none !important; visibility: hidden !important; opacity: 0 !important; }
+#editorWorkspace > .source-card > #referenceStrip > #referenceList > #referenceAddWrap > #referenceAdd { height: 0 !important; min-height: 0 !important; max-height: 0 !important; }
+#editorWorkspace > .source-card > #referenceStrip > #referenceList > #referenceAddWrap > #referenceAdd > #referenceCount { display: none !important; }
+#editorWorkspace > .source-card > #referenceStrip > #referenceList:not(.has-references) > #referenceAddWrap > #referenceSourceMenu {
+  top: 0 !important; right: 8px !important; bottom: 0 !important; left: 8px !important;
+  flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 8px !important; padding: 0 !important;
+}
+#editorWorkspace > .source-card > #referenceStrip > #referenceList:not(.has-references) > #referenceAddWrap > #referenceSourceMenu > .uxp-painted-button {
+  flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; height: 34px !important; min-height: 34px !important; max-height: 34px !important;
+  margin: 0 !important; border: 1px solid #b9d8c8 !important; border-radius: 6px !important; font-size: 12px !important; line-height: 32px !important;
+}
+#editorWorkspace .layer-selection-control {
+  border: 1px solid #cdbfa6 !important; border-radius: 6px !important;
+  background: #fffdf5 !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+
+
+/* Keep the three source actions vertical and neutral, matching the reference tile. */
+#editorWorkspace > .source-card > #referenceStrip > #referenceList > #referenceAddWrap { background: #effaf4 !important; }
+#editorWorkspace > .source-card > #referenceStrip > #referenceList > #referenceAddWrap > #referenceSourceMenu {
+  top: 0 !important; right: 1px !important; bottom: 1px !important; left: 1px !important;
+  flex-direction: column !important; justify-content: space-evenly !important; align-items: stretch !important; gap: 0 !important; padding: 2px 1px !important;
+  background: #effaf4 !important;
+}
+#editorWorkspace > .source-card > #referenceStrip > #referenceList > #referenceAddWrap > #referenceSourceMenu > .uxp-painted-button {
+  flex: 1 1 0 !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important;
+  height: auto !important; min-height: 22px !important; max-height: none !important; margin: 1px 0 !important;
+  border: 1px solid #c7dfd1 !important; border-radius: 4px !important; color: #426c58 !important;
+  background: rgba(255,255,255,.78) !important; font-size: 10px !important; line-height: normal !important;
+}
+#editorWorkspace > .source-card > #referenceStrip > #referenceList:not(.has-references) > #referenceAddWrap > #referenceSourceMenu {
+  top: 0 !important; right: 1px !important; bottom: 1px !important; left: 1px !important;
+  flex-direction: column !important; justify-content: space-evenly !important; gap: 0 !important; padding: 2px 1px !important;
+  background: #effaf4 !important;
+}
+#editorWorkspace > .source-card > #referenceStrip > #referenceList:not(.has-references) > #referenceAddWrap > #referenceSourceMenu > .uxp-painted-button {
+  flex: 1 1 0 !important; width: 100% !important; height: auto !important; min-height: 22px !important; max-height: none !important;
+  margin: 1px 0 !important; border: 1px solid #c7dfd1 !important; border-radius: 4px !important;
+  color: #426c58 !important; background: rgba(255,255,255,.78) !important; font-size: 10px !important; line-height: normal !important;
+}
+#editorWorkspace > section.prompt-card > div.prompt-actions-row > .favorite-prompt-control {
+  flex: 0 0 216px !important; width: 216px !important; min-width: 216px !important;
+}
+#editorWorkspace > section.prompt-card > div.prompt-actions-row > .favorite-prompt-control > .prompt-library-slot {
+  flex: 0 0 100px !important; width: 100px !important; min-width: 100px !important; max-width: 100px !important;
+}
+#editorWorkspace .layer-selection-control {
+  flex: 0 0 76px !important; width: 76px !important; min-width: 76px !important; max-width: 76px !important;
+}
+@media (max-width: 380px) {
+  #editorWorkspace > section.prompt-card > div.prompt-actions-row > .favorite-prompt-control {
+    flex: 0 0 216px !important; width: 216px !important; min-width: 216px !important;
+  }
+  #editorWorkspace > section.prompt-card > div.prompt-actions-row > .favorite-prompt-control > .prompt-library-slot {
+    flex: 0 0 100px !important; width: 100px !important; min-width: 100px !important;
+  }
 }

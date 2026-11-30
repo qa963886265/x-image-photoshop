@@ -277,6 +277,84 @@ function byId(id) {
   return document.getElementById(id);
 }
 
+const BUTTON_STYLE_PROPERTIES = [
+  "display", "position", "top", "width", "min-width", "max-width", "height", "min-height", "max-height",
+  "margin", "padding", "flex", "flex-grow", "flex-shrink", "flex-basis", "align-self", "box-sizing",
+  "border", "border-radius", "box-shadow", "background", "background-color", "background-image",
+  "color", "-webkit-text-fill-color", "font", "font-family", "font-size", "font-weight", "line-height",
+  "text-align", "text-decoration", "white-space", "overflow", "cursor", "user-select"
+];
+
+function createPaintedButton(source = null) {
+  const button = document.createElement("div");
+  button.className = `${source && source.className || ""} uxp-painted-button`.trim();
+  if (source) {
+    Array.from(source.attributes || []).forEach((attribute) => {
+      if (attribute.name === "class" || attribute.name === "type" || attribute.name === "disabled") return;
+      button.setAttribute(attribute.name, attribute.value);
+    });
+  }
+
+  const disabled = Boolean(source && (source.disabled || source.hasAttribute("disabled")));
+  const tabIndex = source && source.hasAttribute("tabindex") ? source.tabIndex : (disabled ? -1 : 0);
+  button.setAttribute("role", source && source.getAttribute("role") || "button");
+  button.tabIndex = tabIndex;
+  button.setAttribute("aria-disabled", disabled ? "true" : "false");
+
+  if (source && typeof window.getComputedStyle === "function") {
+    const computed = window.getComputedStyle(source);
+    BUTTON_STYLE_PROPERTIES.forEach((property) => {
+      const value = computed.getPropertyValue(property);
+      if (value) button.style.setProperty(property, value);
+    });
+  }
+
+  Object.defineProperty(button, "disabled", {
+    configurable: true,
+    get() { return this.getAttribute("aria-disabled") === "true"; },
+    set(value) {
+      const isDisabled = Boolean(value);
+      this.setAttribute("aria-disabled", isDisabled ? "true" : "false");
+      this.tabIndex = isDisabled ? -1 : (this.__enabledTabIndex ?? 0);
+      this.classList.toggle("is-disabled", isDisabled);
+      if (isDisabled) this.style.opacity = "0.48";
+      else this.style.removeProperty("opacity");
+    }
+  });
+  button.__enabledTabIndex = tabIndex < 0 ? 0 : tabIndex;
+  button.disabled = disabled;
+  button.addEventListener("click", (event) => {
+    if (!button.disabled) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
+  button.addEventListener("keydown", (event) => {
+    if (button.disabled) return;
+    if (event.key === "Enter") {
+      event.preventDefault();
+      button.click();
+    } else if (event.key === " ") {
+      event.preventDefault();
+      button.__spacePressed = true;
+    }
+  });
+  button.addEventListener("keyup", (event) => {
+    if (event.key !== " " || !button.__spacePressed) return;
+    event.preventDefault();
+    button.__spacePressed = false;
+    if (!button.disabled) button.click();
+  });
+  return button;
+}
+
+function replaceNativeButtons() {
+  Array.from(document.querySelectorAll("button")).forEach((button) => {
+    const replacement = createPaintedButton(button);
+    while (button.firstChild) replacement.appendChild(button.firstChild);
+    button.parentNode.replaceChild(replacement, button);
+  });
+}
+
 function normalizeModelIdentifier(value) {
   return String(value || "").trim().toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g, "");
 }
@@ -325,7 +403,7 @@ function cacheElements() {
     "taskDrawerModel", "taskDrawerSize", "taskDrawerTime", "taskDrawerPrompt", "taskDrawerReuse", "taskDrawerInsert",
     "notificationLayer", "status", "statusIcon", "statusTitle", "statusDetail", "statusClose", "notificationProgress", "notificationProgressFill",
     "keyOverlay", "keyTitle", "keyInput",
-    "keyError", "cancelKey", "saveKey", "promptLibrary", "favoritePrompt", "styleLibraryOpen", "styleLibraryWorkspace", "styleLibraryClose", "styleLibrarySearch", "styleLibraryCategory", "styleLibraryCount", "styleLibraryList", "styleLibraryPrevious", "styleLibraryNext", "styleLibraryPage", "styleLibraryTotal", "styleLibraryDetailOverlay", "styleLibraryDetailClose", "styleLibraryDetailImage", "styleLibraryDetailImageEmpty", "styleLibraryDetailTitle", "styleLibraryDetailMeta", "styleLibraryDetailPrompt", "styleLibraryDetailApply",
+    "keyError", "cancelKey", "saveKey", "promptLibrary", "layerSelectionControl", "layerSelectionEnabled", "favoritePrompt", "styleLibraryOpen", "styleLibraryWorkspace", "styleLibraryClose", "styleLibrarySearch", "styleLibraryCategory", "styleLibraryCount", "styleLibraryList", "styleLibraryPrevious", "styleLibraryNext", "styleLibraryPage", "styleLibraryTotal", "styleLibraryDetailOverlay", "styleLibraryDetailClose", "styleLibraryDetailImage", "styleLibraryDetailImageEmpty", "styleLibraryDetailTitle", "styleLibraryDetailMeta", "styleLibraryDetailPrompt", "styleLibraryDetailApply",
     "styleLibraryUpdateStatus",
     "editorWorkspaceTab", "outfitWorkspaceTab", "editorWorkspace", "outfitWorkspace",
     "creativeOutfitTab", "creativeProductTab", "creativePendingTabOne", "creativePendingTabTwo",
@@ -873,9 +951,8 @@ function refreshIslandSelect(select, rebuildOptions) {
     if (menuItems.length !== options.length) {
       while (control.menu.firstChild) control.menu.removeChild(control.menu.firstChild);
       options.forEach(() => {
-        const item = document.createElement("button");
-        item.type = "button";
-        item.className = "island-select-option";
+        const item = createPaintedButton();
+        item.classList.add("island-select-option");
         item.setAttribute("role", "option");
         item.addEventListener("click", () => {
           selectIslandOption(select, control, Number(item.__islandOptionIndex));
@@ -942,9 +1019,8 @@ function initializeIslandSelects() {
 
     const root = document.createElement("div");
     root.className = `island-select-control island-select-${select.id}`;
-    const trigger = document.createElement("button");
-    trigger.type = "button";
-    trigger.className = "island-select-trigger";
+    const trigger = createPaintedButton();
+    trigger.classList.add("island-select-trigger");
     trigger.setAttribute("aria-label", select.getAttribute("aria-label") || select.id);
     trigger.setAttribute("aria-haspopup", "listbox");
     trigger.setAttribute("aria-expanded", "false");
@@ -1435,7 +1511,7 @@ function updateControls() {
     button.disabled = busy || outfitPoolBusy;
     button.setAttribute("aria-disabled", busy || outfitPoolBusy ? "true" : "false");
   });
-  Array.from(elements.outfitGarmentList.querySelectorAll("button") || []).forEach((button) => {
+  Array.from(elements.outfitGarmentList.querySelectorAll(".uxp-painted-button") || []).forEach((button) => {
     const removeIndex = button.getAttribute("data-outfit-garment-remove");
     const menuIndex = button.getAttribute("data-outfit-garment-menu");
     const sourceIndex = button.getAttribute("data-outfit-garment-selection") ||
@@ -2178,13 +2254,16 @@ function syncReferenceTileLayout() {
   // requested for the source frame.
   const tileWidth = Math.max(1, Math.floor((Math.max(0, containerWidth - 14 - 10) - (columnCount - 1) * columnGap) / columnCount));
   const tileHeight = 92;
+  const visibleTileCount = state.references.length;
+  const addTileWidth = tileWidth;
   referenceListWidth = containerWidth || referenceListWidth;
   referenceTileSize = tileWidth;
   const widthValue = `${tileWidth}px`;
+  const addWidthValue = `${addTileWidth}px`;
   const heightValue = `${tileHeight}px`;
-  const visibleTileCount = state.references.length;
   const referenceFull = visibleTileCount >= MAX_REFERENCES;
-  const flowItemCount = visibleTileCount + (referenceFull ? 0 : 1);
+  const flowItemCount = visibleTileCount + 1;
+  elements.referenceList.style.setProperty("flex-wrap", referenceFull ? "wrap" : "nowrap", "important");
   const rowCount = Math.max(1, Math.ceil(flowItemCount / columnCount));
   // Keep the tile's 4px top inset while removing the unused bottom inset.
   // Four-pixel outer inset plus the 92px tile gives a stable 100px source
@@ -2216,15 +2295,15 @@ function syncReferenceTileLayout() {
   elements.referenceAddWrap.style.setProperty("top", "0", "important");
   elements.referenceAddWrap.style.setProperty("right", "auto", "important");
   elements.referenceAddWrap.style.setProperty("left", "0", "important");
-  elements.referenceAddWrap.style.setProperty("display", referenceFull ? "none" : "block", "important");
-  elements.referenceAddWrap.style.setProperty("visibility", referenceFull ? "hidden" : "visible", "important");
-  elements.referenceAddWrap.style.setProperty("width", widthValue, "important");
-  elements.referenceAddWrap.style.setProperty("min-width", widthValue, "important");
-  elements.referenceAddWrap.style.setProperty("max-width", widthValue, "important");
+  elements.referenceAddWrap.style.setProperty("display", "block", "important");
+  elements.referenceAddWrap.style.setProperty("visibility", "visible", "important");
+  elements.referenceAddWrap.style.setProperty("width", addWidthValue, "important");
+  elements.referenceAddWrap.style.setProperty("min-width", addWidthValue, "important");
+  elements.referenceAddWrap.style.setProperty("max-width", addWidthValue, "important");
   elements.referenceAddWrap.style.setProperty("height", heightValue, "important");
   elements.referenceAddWrap.style.setProperty("min-height", heightValue, "important");
   elements.referenceAddWrap.style.setProperty("max-height", heightValue, "important");
-  elements.referenceAddWrap.style.setProperty("flex", `0 0 ${widthValue}`, "important");
+  elements.referenceAddWrap.style.setProperty("flex", `0 0 ${addWidthValue}`, "important");
   elements.referenceAddWrap.style.setProperty("margin-top", "0", "important");
   elements.referenceAddWrap.style.setProperty("margin-left", "0", "important");
   elements.referenceAddWrap.style.setProperty("margin-right", "0px", "important");
@@ -2293,74 +2372,29 @@ function scheduleReferenceTileLayout() {
 
 let referenceMenuOpenedAt = 0;
 
-function closeReferenceSourceMenu() {
+function keepReferenceSourceMenuVisible() {
   if (!elements.referenceSourceMenu || !elements.referenceAddWrap) return;
-  referenceMenuOpenedAt = 0;
-  elements.referenceSourceMenu.classList.add("is-menu-hidden");
-  elements.referenceAddWrap.classList.remove("is-menu-open");
-  elements.referenceAdd.setAttribute("aria-expanded", "false");
-  elements.referenceAdd.style.setProperty("display", "block", "important");
-  elements.referenceSourceMenu.style.setProperty("display", "none", "important");
-  elements.referenceSourceMenu.style.setProperty("visibility", "hidden", "important");
-  elements.referenceSourceMenu.style.setProperty("opacity", "0", "important");
-  elements.referenceSourceMenu.style.setProperty("pointer-events", "none", "important");
-}
-
-function openReferenceSourceMenu() {
-  if (!elements.referenceSourceMenu || !elements.referenceAddWrap) return;
-  if (elements.referenceAdd && elements.referenceAdd.disabled) return;
   referenceMenuOpenedAt = Date.now();
   elements.referenceSourceMenu.classList.remove("is-menu-hidden");
-  elements.referenceAddWrap.classList.add("is-menu-open");
+  elements.referenceAddWrap.classList.remove("is-menu-open");
   elements.referenceAdd.setAttribute("aria-expanded", "true");
-  elements.referenceAdd.style.setProperty("display", "none", "important");
-  elements.referenceSourceMenu.style.setProperty("position", "absolute", "important");
-  elements.referenceSourceMenu.style.setProperty("top", "0", "important");
-  elements.referenceSourceMenu.style.setProperty("left", "0", "important");
-  elements.referenceSourceMenu.style.setProperty("right", "auto", "important");
-  elements.referenceSourceMenu.style.setProperty("bottom", "auto", "important");
-  elements.referenceSourceMenu.style.setProperty("width", "68px", "important");
-  elements.referenceSourceMenu.style.setProperty("height", "92px", "important");
-  elements.referenceSourceMenu.style.setProperty("z-index", "300", "important");
+  elements.referenceAdd.style.setProperty("display", "block", "important");
   elements.referenceSourceMenu.style.setProperty("display", "flex", "important");
   elements.referenceSourceMenu.style.setProperty("visibility", "visible", "important");
   elements.referenceSourceMenu.style.setProperty("opacity", "1", "important");
   elements.referenceSourceMenu.style.setProperty("pointer-events", "auto", "important");
-  elements.referenceSourceMenu.style.setProperty("background", "#ffeea0", "important");
-  const sourceLabels = [
-    [elements.referenceFromSelection, "选区"],
-    [elements.referenceFromLayer, "图层"],
-    [elements.referenceFromLocal, "本地"]
-  ];
-  sourceLabels.forEach(([button, label]) => {
-    if (!button) return;
-    button.textContent = "";
-    const text = document.createElement("span");
-    text.className = "reference-source-label";
-    text.textContent = label;
-    text.style.setProperty("display", "block", "important");
-    text.style.setProperty("font-size", "14px", "important");
-    text.style.setProperty("line-height", "26px", "important");
-    text.style.setProperty("transform", "none", "important");
-    text.style.setProperty("transform-origin", "center center", "important");
-    text.style.setProperty("zoom", "0.5", "important");
-    button.appendChild(text);
-  });
-  Array.from(elements.referenceSourceMenu.querySelectorAll("button") || []).forEach((button) => {
-    button.style.setProperty("font-size", "0", "important");
-    button.style.setProperty("font-weight", "600", "important");
-    button.style.setProperty("line-height", "26px", "important");
-    button.style.setProperty("padding", "0", "important");
-    button.style.setProperty("text-align", "center", "important");
-    button.style.setProperty("white-space", "nowrap", "important");
-    button.style.setProperty("text-overflow", "clip", "important");
-    button.style.setProperty("overflow", "hidden", "important");
-  });
+}
+
+function closeReferenceSourceMenu() {
+  keepReferenceSourceMenuVisible();
+}
+
+function openReferenceSourceMenu() {
+  keepReferenceSourceMenuVisible();
 }
 
 function toggleReferenceSourceMenu() {
-  if (elements.referenceSourceMenu.classList.contains("is-menu-hidden")) openReferenceSourceMenu();
-  else closeReferenceSourceMenu();
+  keepReferenceSourceMenuVisible();
 }
 
 function closeOutfitMaterialMenu(tile) {
@@ -4116,14 +4150,14 @@ function renderReferences() {
   elements.referenceAdd.style.setProperty("width", "68px", "important");
   elements.referenceAdd.style.setProperty("min-width", "68px", "important");
   elements.referenceAdd.style.setProperty("max-width", "68px", "important");
-  elements.referenceAdd.style.setProperty("height", "92px", "important");
-  elements.referenceAdd.style.setProperty("min-height", "92px", "important");
-  elements.referenceAdd.style.setProperty("max-height", "92px", "important");
+  elements.referenceAdd.style.setProperty("height", "17px", "important");
+  elements.referenceAdd.style.setProperty("min-height", "17px", "important");
+  elements.referenceAdd.style.setProperty("max-height", "17px", "important");
   elements.referenceAdd.style.setProperty("border-radius", "6px", "important");
 
   const hasReferences = state.references.length > 0;
   elements.referenceList.classList.toggle("has-references", hasReferences);
-  elements.referenceCount.textContent = `${state.references.length} / ${MAX_REFERENCES}`;
+  elements.referenceCount.textContent = `${state.references.length}/${MAX_REFERENCES}`;
   elements.referenceEmptyHint.classList.toggle("is-hidden", state.references.length > 0);
   if (!referenceMenuOpenedAt && !elements.referenceAddWrap.classList.contains("is-menu-open")) {
     closeReferenceSourceMenu();
@@ -4140,7 +4174,7 @@ function renderReferences() {
   // Final runtime guard: UXP sometimes reapplies stale hidden styles after
   // renderReferences() completes, so force the list and add tile visible here.
   elements.referenceList.style.setProperty("display", "flex", "important");
-  elements.referenceList.style.setProperty("flex-wrap", "nowrap", "important");
+  elements.referenceList.style.setProperty("flex-wrap", referenceFull ? "wrap" : "nowrap", "important");
   elements.referenceList.style.setProperty("align-content", "flex-start", "important");
   elements.referenceList.style.setProperty("width", "100%", "important");
   elements.referenceList.style.setProperty("min-width", "0", "important");
@@ -4153,8 +4187,8 @@ function renderReferences() {
   elements.referenceList.style.setProperty("box-sizing", "border-box", "important");
   elements.referenceList.style.setProperty("visibility", "visible", "important");
   elements.referenceList.style.setProperty("opacity", "1", "important");
-  elements.referenceAddWrap.style.setProperty("display", referenceFull ? "none" : "block", "important");
-  elements.referenceAddWrap.style.setProperty("visibility", referenceFull ? "hidden" : "visible", "important");
+  elements.referenceAddWrap.style.setProperty("display", "block", "important");
+  elements.referenceAddWrap.style.setProperty("visibility", "visible", "important");
   elements.referenceAddWrap.style.setProperty("opacity", "1", "important");
   elements.referenceAddWrap.style.setProperty("margin-right", "0px", "important");
   if (elements.referenceQuickActions) {
@@ -4915,6 +4949,7 @@ function saveSettings() {
       precisionPlacement: elements.precisionPlacement.checked,
       maskFeatherRadius: maskFeatherRadius(),
       maskFeatherEnabled: elements.maskFeatherEnabled.checked,
+      layerSelectionEnabled: Boolean(elements.layerSelectionEnabled && elements.layerSelectionEnabled.checked),
       favoritePrompts: state.favoritePrompts,
       outfit: {
         type: selectedOutfitType(),
@@ -4960,6 +4995,10 @@ function loadSettings() {
     }
     elements.settingsMaskFeatherRadius.value = String(maskFeatherRadius(settings.maskFeatherRadius));
     elements.maskFeatherEnabled.checked = settings.maskFeatherEnabled !== false;
+    if (elements.layerSelectionEnabled) {
+      elements.layerSelectionEnabled.checked = settings.layerSelectionEnabled === true;
+      elements.layerSelectionControl.setAttribute("aria-checked", elements.layerSelectionEnabled.checked ? "true" : "false");
+    }
     syncMaskFeatherSetting();
     state.favoritePrompts = normalizePromptList(settings.favoritePrompts, MAX_FAVORITE_PROMPTS);
     if (settings.outfit && typeof settings.outfit === "object") {
@@ -14303,6 +14342,7 @@ function currentAutoOutfitSetupSignature() {
 }
 
 async function handleAutomaticOutfitSetup() {
+  if (!elements.layerSelectionEnabled || !elements.layerSelectionEnabled.checked) return;
   if (autoOutfitSetupRunning || referenceMutationBlocked() || state.runSubmissionPending || state.promptOptimizationReview) return;
   const first = state.references[0];
   const garmentReferences = state.references.slice(1).filter((reference) => reference && reference.file && !reference.released);
@@ -14365,6 +14405,7 @@ async function handleAutomaticOutfitSetup() {
 
 function scheduleAutomaticOutfitSetup() {
   if (autoOutfitSetupTimer !== null) clearTimeout(autoOutfitSetupTimer);
+  if (!elements.layerSelectionEnabled || !elements.layerSelectionEnabled.checked) return;
   autoOutfitSetupTimer = setTimeout(async () => {
     autoOutfitSetupTimer = null;
     const deadline = Date.now() + 120000;
@@ -14570,7 +14611,13 @@ function bindEvents() {
     if (Date.now() - referenceMenuOpenedAt < 80) return;
     const path = typeof event.composedPath === "function" ? event.composedPath() : [];
     const insideAdd = elements.referenceAddWrap.contains(event.target) || path.includes(elements.referenceAddWrap);
-    const insideMenu = elements.referenceSourceMenu.contains(event.target) || path.includes(elements.referenceSourceMenu);
+    const menuBounds = elements.referenceSourceMenu.getBoundingClientRect();
+    const hasPointerPosition = Number.isFinite(Number(event.clientX)) && Number.isFinite(Number(event.clientY));
+    const pointerInsideMenu = hasPointerPosition &&
+      Number(event.clientX) >= menuBounds.left && Number(event.clientX) <= menuBounds.right &&
+      Number(event.clientY) >= menuBounds.top && Number(event.clientY) <= menuBounds.bottom;
+    const insideMenu = elements.referenceSourceMenu.contains(event.target) ||
+      path.includes(elements.referenceSourceMenu) || pointerInsideMenu;
     if (!insideAdd && !insideMenu) closeReferenceSourceMenu();
   };
   document.addEventListener("mousedown", closeReferenceMenuOnOutsidePress, true);
@@ -14816,6 +14863,14 @@ function bindEvents() {
     }
   });
   elements.promptLibrary.addEventListener("change", applyPromptLibrarySelection);
+  if (elements.layerSelectionEnabled) {
+    elements.layerSelectionEnabled.addEventListener("change", () => {
+      elements.layerSelectionControl.setAttribute("aria-checked", elements.layerSelectionEnabled.checked ? "true" : "false");
+      autoOutfitSetupSignature = "";
+      saveSettings();
+      if (elements.layerSelectionEnabled.checked) scheduleAutomaticOutfitSetup();
+    });
+  }
   if (elements.styleLibraryOpen) elements.styleLibraryOpen.addEventListener("click", () => showWorkspace("library"));
   if (elements.styleLibraryClose) elements.styleLibraryClose.addEventListener("click", () => showWorkspace("editor"));
   if (elements.styleLibrarySearch) elements.styleLibrarySearch.addEventListener("input", () => {
@@ -15567,6 +15622,7 @@ function bindEvents() {
 }
 
 async function initialize() {
+  replaceNativeButtons();
   cacheElements();
   // Build library categories before constructing the custom select control.
   initializeStyleLibraryCategories();
