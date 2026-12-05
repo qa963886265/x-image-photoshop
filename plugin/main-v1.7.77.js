@@ -89,6 +89,12 @@ const HISTORY_RECORD_MATCH_MAX_LAG_MS = 20 * 60 * 1000;
 const HISTORY_PENDING_RETENTION_MS = 3 * 24 * 60 * 60 * 1000;
 const GENERATION_PROGRESS_TICK_MS = 280;
 const GENERATION_PROGRESS_COMPLETION_MS = 620;
+const GENERATION_LOADING_BACKGROUNDS = [
+  "assets/animal-island-ui/images/generation-bg-beach-palm-4x5.jpg",
+  "assets/animal-island-ui/images/generation-bg-beach-sea-4x5.jpg",
+  "assets/animal-island-ui/images/generation-bg-beach-fruit-4x5.jpg",
+  "assets/animal-island-ui/images/generation-bg-beach-flower-4x5.jpg"
+];
 const PERSISTENT_HISTORY_SCHEMA_VERSION = 3;
 const PENDING_HISTORY_RECOVERY_REVISION = 5;
 const PERSISTENT_HISTORY_FOLDER = "generated-history";
@@ -414,7 +420,7 @@ function cacheElements() {
     "precisionPlacement", "precisionPlacementToggle", "optimizePromptBeforeRun", "optimizePromptToggle", "prompt", "promptCount", "promptMentionMenu", "promptContinuationCapture", "promptContinuationCaret", "modelChannel", "aspectRatio", "resolution", "generationCount",
     "resolvedDimensions", "run", "stop", "editorClear", "insert", "resultStage", "resultEmpty", "resultImage",
     "resultPreviewOverlay", "resultPreviewViewport", "resultPreviewImage", "resultPreviewClose", "resultPreviewSave", "resultPreviewCopyPrompt", "resultPreviewResolution",
-    "promptOptimizationReview", "promptOptimizationResult", "promptOptimizationKeep", "promptOptimizationAccept",
+    "promptOptimizationReview", "promptOptimizationResult", "promptOptimizationCopy", "promptOptimizationKeep", "promptOptimizationAccept",
     "taskDrawerOverlay", "taskDrawerClose", "taskDrawerImage", "taskDrawerTitle",
     "taskDrawerModel", "taskDrawerSize", "taskDrawerTime", "taskDrawerPrompt", "taskDrawerReuse", "taskDrawerInsert",
     "notificationLayer", "status", "statusIcon", "statusTitle", "statusDetail", "statusClose", "notificationProgress", "notificationProgressFill",
@@ -7501,23 +7507,15 @@ function updateGenerationProgressVisuals() {
       historyFill.style.width = `${Math.min(100, progress)}%`;
       historyFill.style.backgroundPosition = `${generationPulsePosition(job, now)}% 0`;
     }
-    const mascot = historyItem.querySelector(".history-running-mascot");
-    const mascotShell = historyItem.querySelector(".history-running-mascot-shell");
-    const phase = (Math.floor(now / GENERATION_PROGRESS_TICK_MS) + (Number(job.sequence) || 0)) % 4;
-    const positions = [
-      { y: 2, rotation: -2, scale: 0.96 },
-      { y: -2, rotation: 0, scale: 1 },
-      { y: -6, rotation: 2, scale: 1.04 },
-      { y: -1, rotation: 0, scale: 1 }
-    ];
-    const frame = positions[phase];
-    if (mascot) {
-      mascot.style.transform = `translateY(${frame.y}px) rotate(${frame.rotation}deg) scale(${frame.scale})`;
-    }
-    if (mascotShell) {
-      mascotShell.style.transform = `scale(${phase % 2 === 0 ? 0.96 : 1})`;
-      mascotShell.style.opacity = phase % 2 === 0 ? "0.82" : "1";
-    }
+    historyItem.querySelectorAll(".history-running-sparkle").forEach((sparkle, index) => {
+      const phase = now / 330 + (Number(job.sequence) || 0) * 0.8 + index * Math.PI;
+      const brightness = (Math.sin(phase) + 1) / 2;
+      const glowRadius = 3 + brightness * 9;
+      const glowOpacity = 0.28 + brightness * 0.68;
+      sparkle.style.opacity = String(0.24 + brightness * 0.76);
+      sparkle.style.transform = `translateY(${-2 - brightness * 5}px) scale(${0.72 + brightness * 0.76}) rotate(${(brightness - 0.5) * 48}deg)`;
+      sparkle.style.textShadow = `0 0 ${glowRadius}px rgba(255, 199, 88, ${glowOpacity}), 0 0 2px rgba(255, 255, 255, 0.95)`;
+    });
   });
 }
 
@@ -7568,15 +7566,35 @@ function createRunningHistoryItem(job) {
   item.className = "result-history-item is-running";
   item.setAttribute("data-generation-job-id", job.id);
   item.setAttribute("role", "status");
+  const background = document.createElement("img");
+  const backgroundIndex = Math.floor(Math.random() * GENERATION_LOADING_BACKGROUNDS.length);
+  background.className = "history-running-backdrop";
+  background.src = GENERATION_LOADING_BACKGROUNDS[backgroundIndex];
+  background.alt = "";
+  background.draggable = false;
+  background.loading = "eager";
   const mascotShell = document.createElement("span");
   mascotShell.className = "history-running-mascot-shell";
   mascotShell.setAttribute("aria-hidden", "true");
+  const firstSparkle = document.createElement("span");
+  firstSparkle.className = "history-running-sparkle history-running-sparkle-left";
+  firstSparkle.textContent = "✦";
+  const secondSparkle = document.createElement("span");
+  secondSparkle.className = "history-running-sparkle history-running-sparkle-right";
+  secondSparkle.textContent = "✧";
   const mascot = document.createElement("img");
   mascot.className = "history-running-mascot";
-  mascot.src = "assets/animal-island-ui/images/generation-loading.png";
   mascot.alt = "";
   mascot.draggable = false;
+  mascot.loading = "eager";
+  mascot.onerror = () => {
+    mascot.onerror = null;
+    mascot.src = "assets/animal-island-ui/images/generation-loading-cache2.png";
+  };
+  mascot.src = "assets/animal-island-ui/images/generation-loading-cache2.gif?v=1.10.229-mascot-saturation-r7";
+  mascotShell.appendChild(firstSparkle);
   mascotShell.appendChild(mascot);
+  mascotShell.appendChild(secondSparkle);
   const number = document.createElement("span");
   number.className = "history-number";
   const label = document.createElement("span");
@@ -7591,6 +7609,7 @@ function createRunningHistoryItem(job) {
   const progressFill = document.createElement("span");
   progressFill.className = "history-running-progress-fill";
   progressTrack.appendChild(progressFill);
+  item.appendChild(background);
   item.appendChild(mascotShell);
   item.appendChild(number);
   item.appendChild(label);
@@ -11105,8 +11124,8 @@ async function resolvePromptOptimizationReview(accept) {
   if (!pending) return;
   state.promptOptimizationReview = null;
   elements.promptOptimizationReview.classList.add("is-hidden");
-  elements.promptOptimizationReview.style.display = "";
   elements.promptOptimizationReview.setAttribute("aria-hidden", "true");
+  elements.resultPanel.classList.remove("is-prompt-optimization-open");
   if (!accept) {
     setPromptValue(pending.original);
     updatePromptCount();
@@ -11128,6 +11147,126 @@ async function resolvePromptOptimizationReview(accept) {
     promptOverride: pending.optimized,
     archivePromptOverride: pending.optimized
   });
+}
+
+async function copyOptimizedPromptToClipboard() {
+  const pending = state.promptOptimizationReview;
+  if (!pending || !pending.optimized) return;
+
+  let copied = false;
+  if (uxp.clipboard && typeof uxp.clipboard.writeText === "function") {
+    try {
+      await uxp.clipboard.writeText(pending.optimized);
+      copied = true;
+    } catch (_) {
+      // Continue through browser clipboard fallbacks.
+    }
+  }
+  if (!copied && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    try {
+      await navigator.clipboard.writeText(pending.optimized);
+      copied = true;
+    } catch (_) {
+      // Continue through the selection-based fallback.
+    }
+  }
+  if (!copied) {
+    const fallback = document.createElement("textarea");
+    fallback.value = pending.optimized;
+    fallback.setAttribute("readonly", "true");
+    fallback.style.position = "fixed";
+    fallback.style.opacity = "0";
+    document.body.appendChild(fallback);
+    fallback.select();
+    copied = document.execCommand("copy");
+    fallback.remove();
+  }
+
+  if (copied) {
+    setStatus("success", "提示词已复制", "优化稿已复制到剪贴板");
+    return;
+  }
+  elements.promptOptimizationResult.focus();
+  elements.promptOptimizationResult.select();
+  setStatus("warning", "优化稿已选中", "当前 Photoshop 不开放系统剪贴板，请按 Ctrl+C 复制");
+}
+
+const recentPromptWheelEvents = new WeakMap();
+const handledPromptWheelEvents = new WeakSet();
+let hoveredPromptTextarea = null;
+
+function promptTextareaFromNode(candidate) {
+  if (candidate && candidate.nodeType === 3) candidate = candidate.parentNode;
+  if (candidate === elements.prompt || candidate === elements.promptOptimizationResult) return candidate;
+  return candidate && typeof candidate.closest === "function"
+    ? candidate.closest("#prompt, #promptOptimizationResult")
+    : null;
+}
+
+function updateHoveredPromptTextarea(event) {
+  const eventPath = typeof event.composedPath === "function" ? event.composedPath() : [];
+  const pathTarget = eventPath.find((candidate) => promptTextareaFromNode(candidate));
+  let textarea = promptTextareaFromNode(pathTarget) || promptTextareaFromNode(event.target);
+
+  if (!textarea && Number.isFinite(event.clientX) && Number.isFinite(event.clientY) &&
+      typeof document.elementFromPoint === "function") {
+    try {
+      textarea = promptTextareaFromNode(document.elementFromPoint(event.clientX, event.clientY));
+    } catch (_) {
+      textarea = null;
+    }
+  }
+
+  hoveredPromptTextarea = textarea || null;
+}
+
+function handlePromptTextareaWheel(event) {
+  const eventPath = typeof event.composedPath === "function" ? event.composedPath() : [];
+  const pathTarget = eventPath.find((candidate) => promptTextareaFromNode(candidate));
+  let textarea = promptTextareaFromNode(pathTarget) || promptTextareaFromNode(event.target);
+  const pointerCoordinatesAvailable = Number.isFinite(event.clientX) && Number.isFinite(event.clientY);
+  let pointerTarget = null;
+  if (!textarea && pointerCoordinatesAvailable && typeof document.elementFromPoint === "function") {
+    try {
+      pointerTarget = document.elementFromPoint(event.clientX, event.clientY);
+    } catch (_) {
+      pointerTarget = null;
+    }
+  }
+  textarea = textarea || promptTextareaFromNode(pointerTarget) || hoveredPromptTextarea;
+  if (!textarea) return;
+  if (handledPromptWheelEvents.has(event)) {
+    event.preventDefault();
+    if (typeof event.stopImmediatePropagation === "function") event.stopImmediatePropagation();
+    else event.stopPropagation();
+    return;
+  }
+  handledPromptWheelEvents.add(event);
+
+  let deltaY = normalizedWheelDelta(event);
+  if (event.deltaMode === 1) {
+    const lineHeight = Number.parseFloat(window.getComputedStyle(textarea).lineHeight) || 16;
+    deltaY *= lineHeight;
+  } else if (event.deltaMode === 2) {
+    deltaY *= textarea.clientHeight || 136;
+  }
+
+  const timestamp = Number(event.timeStamp) || Date.now();
+  const previous = recentPromptWheelEvents.get(textarea);
+  const isDuplicateLegacyPair = previous && previous.type !== event.type &&
+    Math.abs(timestamp - previous.timestamp) < 3 &&
+    Math.sign(deltaY) === Math.sign(previous.deltaY);
+  if (!isDuplicateLegacyPair) {
+    recentPromptWheelEvents.set(textarea, { type: event.type, timestamp, deltaY });
+  }
+
+  event.preventDefault();
+  if (typeof event.stopImmediatePropagation === "function") event.stopImmediatePropagation();
+  else event.stopPropagation();
+  if (!isDuplicateLegacyPair && deltaY !== 0) {
+    const maxScrollTop = Math.max(0, textarea.scrollHeight - textarea.clientHeight);
+    textarea.scrollTop = Math.min(maxScrollTop, Math.max(0, textarea.scrollTop + deltaY));
+  }
 }
 
 async function requestPromptOptimization({
@@ -11281,9 +11420,9 @@ async function handleOptimizePrompt(options = {}) {
     if (controller.signal.aborted) return;
     elements.promptOptimizationResult.value = optimized;
     state.promptOptimizationReview = { original: originalPrompt, optimized, continueToRun, continueRunOptions };
-    elements.promptOptimizationReview.style.display = "flex";
     elements.promptOptimizationReview.classList.remove("is-hidden");
     elements.promptOptimizationReview.setAttribute("aria-hidden", "false");
+    elements.resultPanel.classList.add("is-prompt-optimization-open");
     elements.promptOptimizationResult.scrollTop = 0;
     updateControls();
     setStatus("success", "提示词优化完成", "检查原文和优化稿，选择是否采用");
@@ -14701,6 +14840,9 @@ function installButtonHoverFeedback() {
     editorClear: "linear-gradient(180deg, #fffaf1 0%, #fff0d9 100%)",
     insert: "linear-gradient(180deg, #c2edc3 0%, #a6e4aa 100%)",
     autoRepairExtractClothes: "linear-gradient(180deg, #fff7cf 0%, #ffe796 100%)",
+    promptOptimizationCopy: "linear-gradient(180deg, #63e6dc 0%, #42d9cd 100%)",
+    promptOptimizationAccept: "linear-gradient(180deg, #c2edc3 0%, #a6e4aa 100%)",
+    promptOptimizationKeep: "linear-gradient(180deg, #fffaf1 0%, #fff0d9 100%)",
     favoritePrompt: "#d8f1df",
     layerSelectionControl: "#d8f1df",
     maskFeatherControl: "#d8f1df",
@@ -14938,6 +15080,26 @@ function bindEvents() {
   });
   elements.promptOptimizationAccept.addEventListener("click", () => {
     resolvePromptOptimizationReview(true).catch((error) => setStatus("error", "无法采用优化稿", error.message || error));
+  });
+  elements.promptOptimizationCopy.addEventListener("click", () => {
+    copyOptimizedPromptToClipboard().catch((error) => setStatus("error", "复制失败", error.message || error));
+  });
+  ["pointermove", "mousemove"].forEach((eventName) => {
+    window.addEventListener(eventName, updateHoveredPromptTextarea, true);
+  });
+  ["pointerleave", "mouseleave", "blur"].forEach((eventName) => {
+    window.addEventListener(eventName, () => {
+      hoveredPromptTextarea = null;
+    }, true);
+  });
+  ["wheel", "mousewheel", "DOMMouseScroll"].forEach((eventName) => {
+    try {
+      window.addEventListener(eventName, handlePromptTextareaWheel, { capture: true, passive: false });
+      document.addEventListener(eventName, handlePromptTextareaWheel, { capture: true, passive: false });
+    } catch (_) {
+      window.addEventListener(eventName, handlePromptTextareaWheel, true);
+      document.addEventListener(eventName, handlePromptTextareaWheel, true);
+    }
   });
   let draggedReferenceId = null;
   let suppressReferenceMention = false;

@@ -3731,29 +3731,61 @@ body.is-task-drawer-open .app-shell {
 }
 
 .history-running-mascot-shell {
-  position: relative;
+  position: absolute;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 88%;
-  height: 72%;
-  margin-bottom: 12px;
-  border-radius: 50%;
-  background: rgba(211, 242, 229, 0.58);
-  transform: scale(0.96);
-  opacity: 0.84;
-  transition: transform 260ms ease-in-out, opacity 260ms ease-in-out;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 0;
+}
+
+.result-history-item .history-running-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  object-fit: cover;
+  object-position: center 50%;
+}
+
+.history-running-sparkle {
+  position: absolute;
+  z-index: 3;
+  color: #f0bd50;
+  font-size: 14px;
+  line-height: 1;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+  transition: transform 200ms ease-out, opacity 200ms ease-out, text-shadow 200ms ease-out;
+}
+
+.history-running-sparkle-left {
+  top: 13%;
+  left: 2%;
+}
+
+.history-running-sparkle-right {
+  right: 1%;
+  bottom: 24%;
+  color: #67bda3;
 }
 
 .result-history-item .history-running-mascot {
+  position: relative;
+  z-index: 2;
   display: block;
-  width: 92%;
+  width: calc(98% + 2px);
   height: auto;
   border-radius: 0;
   object-fit: contain;
-  transform-origin: 50% 100%;
-  transform: translateY(2px) rotate(-2deg) scale(0.96);
-  transition: transform 260ms ease-in-out;
+  transform: translateY(10px);
 }
 
 .history-running-label {
@@ -3792,7 +3824,7 @@ body.is-task-drawer-open .app-shell {
   height: 100%;
   background: linear-gradient(90deg, #19a997, #7be5c6, #ffd45f);
   background-size: 220% 100%;
-  transition: width 520ms ease-out, background-position 520ms linear;
+  transition: width 520ms ease-out;
 }
 
 .result-history-item.is-active {
@@ -5699,7 +5731,6 @@ textarea,
 .animal-radio-dot,
 .prompt-optimizer-knob,
 .color-swatch,
-.history-running-mascot-shell,
 .status-dot,
 .island-select-arrow {
   border-radius: 50% !important;
@@ -15091,147 +15122,122 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   text-overflow: ellipsis !important;
 }
 
-.prompt-optimization-review {
-  position: fixed;
-  inset: 0;
-  z-index: 1800;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  margin: 0;
-  padding: 14px;
-  overflow: auto;
-  background: rgba(34, 48, 40, 0.58);
-  box-sizing: border-box;
-  animation: prompt-review-fade 140ms ease-out;
-}
-
-.prompt-optimization-review.is-hidden {
-  display: none;
-}
-
-.prompt-optimization-dialog {
-  display: flex;
-  width: 100%;
-  max-width: 520px;
-  min-height: 0;
+.prompt-optimization-drawer {
+  position: relative;
+  z-index: 2;
+  display: flex !important;
   flex-direction: column;
-  gap: 12px;
-  padding: 18px;
-  border: 1px solid #d7e6dc;
-  border-radius: 8px;
-  box-sizing: border-box;
-  background: #fffdf8;
-  box-shadow: 0 14px 38px rgba(20, 38, 29, 0.24);
-}
-
-.prompt-optimization-heading {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.prompt-optimization-eyebrow {
-  color: #278d75;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-}
-
-.prompt-optimization-heading h2 {
-  margin: 0;
-  color: var(--ink-strong);
-  font-size: 16px;
-  line-height: 22px;
-}
-
-.prompt-optimization-heading p {
-  margin: 0;
-  color: #758078;
-  font-size: 11px;
-  line-height: 16px;
-}
-
-.prompt-optimization-result-shell {
-  margin: 0;
-  border: 1px solid #dce5df;
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: inset 0 1px 2px rgba(35, 54, 43, 0.04);
-}
-
-.prompt-optimization-review .prompt-optimization-result-shell {
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: none !important;
-}
-
-.prompt-optimization-review .prompt-optimization-result-shell > .prompt-editor {
+  gap: 0;
   width: 100%;
-  height: 180px !important;
-  min-height: 120px !important;
-  max-height: 280px !important;
-  resize: none !important;
-  padding: 10px 11px;
-  border: 0 !important;
-  border-radius: 8px;
-  background: #fff !important;
-  color: #37443c;
-  font-size: 12px;
-  line-height: 1.65;
+  min-width: 0;
+  margin: 4px 0 0;
+  box-sizing: border-box;
+  transform: translateX(2px);
+  animation: prompt-drawer-open 150ms ease-out;
+}
+
+.prompt-optimization-drawer.is-hidden {
+  display: none !important;
+}
+
+#editorWorkspace > .prompt-card .prompt-optimization-result-shell {
+  height: 142px !important;
+  min-height: 142px !important;
+  max-height: 142px !important;
+  width: 100% !important;
+  margin: 0 0 2px !important;
+  padding: 3px 0 1px !important;
+  overflow: hidden !important;
+  border: 1px solid #b9d8ce !important;
+  border-radius: 8px !important;
+  background: rgba(255, 253, 245, 0.96) !important;
+  box-shadow: none !important;
+}
+
+.prompt-optimization-result-shell > #promptOptimizationResult {
+  width: 100% !important;
+  height: 136px !important;
+  min-height: 136px !important;
+  max-height: 136px !important;
+  margin: 0 !important;
+  padding: 0 3px 7px !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  scrollbar-width: none !important;
+  overscroll-behavior: contain;
+  flex: 0 0 136px !important;
+  transform: none !important;
+}
+
+#editorWorkspace > .prompt-card > .prompt-editor-shell > #prompt {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  scrollbar-width: none !important;
+  overscroll-behavior: contain;
 }
 
 .prompt-optimization-actions {
-  display: flex;
+  display: flex !important;
   align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-  padding-top: 2px;
+  gap: 0 !important;
+  width: 100%;
+  margin: 0;
+  padding: 1px 0 !important;
 }
 
-.prompt-optimization-actions > button {
-  height: 36px;
-  min-height: 36px;
-  max-height: 36px;
-  min-width: 120px;
-  padding: 4px 16px;
-  border-width: 1px;
-  border-radius: 8px;
-  line-height: 26px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: default;
-  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+.prompt-optimization-actions > .uxp-painted-button {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 29px !important;
+  min-height: 29px !important;
+  max-height: 29px !important;
+  min-width: 0 !important;
+  width: 0 !important;
+  margin: 0 2px 0 0 !important;
+  padding: 0 3px !important;
+  flex: 1 1 0 !important;
+  box-sizing: border-box !important;
+  border-width: 1px !important;
+  border-radius: 8px !important;
+  line-height: 27px !important;
+  text-align: center !important;
+  text-indent: 0 !important;
+  cursor: default !important;
+  white-space: nowrap !important;
+}
+
+.prompt-optimization-actions > .uxp-painted-button:last-child {
+  margin-right: 0 !important;
+}
+
+.prompt-optimization-actions > #promptOptimizationCopy {
+  border-color: #079786 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: linear-gradient(180deg, #24d6c8 0%, #12b9ad 100%) !important;
+  background-color: #12b9ad !important;
 }
 
 .prompt-optimization-actions > #promptOptimizationAccept {
-  border-color: #23977f;
-  color: #fff;
-  background: #279d83;
-  box-shadow: 0 2px 5px rgba(30, 117, 94, 0.16);
-}
-
-.prompt-optimization-actions > #promptOptimizationAccept:hover {
-  border-color: #1c806d;
-  background: #238c76;
+  border-color: #659f65 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: linear-gradient(180deg, #95d99a 0%, #72bd78 100%) !important;
+  background-color: #72bd78 !important;
 }
 
 .prompt-optimization-actions > #promptOptimizationKeep {
-  border-color: #d8ded9;
-  color: #56635a;
-  background: #f7f8f5;
-  box-shadow: 0 1px 3px rgba(44, 60, 49, 0.08);
+  border-color: #d0a26b !important;
+  color: #805c33 !important;
+  -webkit-text-fill-color: #805c33 !important;
+  background: linear-gradient(180deg, #fff7e9 0%, #ffe2bd 100%) !important;
+  background-color: #ffe2bd !important;
 }
 
-.prompt-optimization-actions > #promptOptimizationKeep:hover {
-  border-color: #c5d2c8;
-  background: #eef3ee;
-}
-
-@keyframes prompt-review-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@keyframes prompt-drawer-open {
+  from { opacity: 0; transform: translate(2px, -4px); }
+  to { opacity: 1; transform: translateX(2px); }
 }
 
 /* Keep saved prompts together on their own row, with switches below. */
@@ -16214,10 +16220,16 @@ body *,
 
 #appShell #run.is-hovered,
 #appShell #run:hover,
+#appShell #promptOptimizationAccept.is-hovered,
+#appShell #promptOptimizationAccept:hover,
 #appShell #editorClear.is-hovered,
 #appShell #editorClear:hover,
+#appShell #promptOptimizationKeep.is-hovered,
+#appShell #promptOptimizationKeep:hover,
 #appShell #insert.is-hovered,
 #appShell #insert:hover,
+#appShell #promptOptimizationCopy.is-hovered,
+#appShell #promptOptimizationCopy:hover,
 #appShell #autoRepairExtractClothes.is-hovered,
 #appShell #autoRepairExtractClothes:hover,
 #appShell #referenceFromSelection.is-hovered,
@@ -16232,10 +16244,16 @@ body *,
 
 #appShell #editorWorkspace #run:hover,
 #appShell #editorWorkspace #run.is-hovered { background: linear-gradient(180deg, #63e6dc 0%, #42d9cd 100%) !important; }
+#appShell #editorWorkspace #promptOptimizationCopy:hover,
+#appShell #editorWorkspace #promptOptimizationCopy.is-hovered { background: linear-gradient(180deg, #63e6dc 0%, #42d9cd 100%) !important; }
 #appShell #editorWorkspace #editorClear:hover,
 #appShell #editorWorkspace #editorClear.is-hovered { background: linear-gradient(180deg, #fffaf1 0%, #fff0d9 100%) !important; }
+#appShell #editorWorkspace #promptOptimizationKeep:hover,
+#appShell #editorWorkspace #promptOptimizationKeep.is-hovered { background: linear-gradient(180deg, #fffaf1 0%, #fff0d9 100%) !important; }
 #appShell #editorWorkspace #insert:hover,
 #appShell #editorWorkspace #insert.is-hovered { background: linear-gradient(180deg, #c2edc3 0%, #a6e4aa 100%) !important; }
+#appShell #editorWorkspace #promptOptimizationAccept:hover,
+#appShell #editorWorkspace #promptOptimizationAccept.is-hovered { background: linear-gradient(180deg, #c2edc3 0%, #a6e4aa 100%) !important; }
 #appShell #editorWorkspace #autoRepairExtractClothes:hover,
 #appShell #editorWorkspace #autoRepairExtractClothes.is-hovered { background: linear-gradient(180deg, #fff7cf 0%, #ffe796 100%) !important; }
 #appShell #editorWorkspace #referenceFromSelection:hover,
@@ -16586,6 +16604,11 @@ body *,
 #editorWorkspace > section.prompt-card > .prompt-actions-row > .prompt-inline-switches {
   gap: 0 !important;
   margin: 0 !important;
+}
+
+/* Make room for the prompt review drawer without shifting results normally. */
+#appShell .app-shell > section#resultPanel.result-panel.is-prompt-optimization-open {
+  transform: translateY(10px) !important;
 }
 
 #editorWorkspace > section.prompt-card > .prompt-actions-row > .favorite-prompt-control > *,

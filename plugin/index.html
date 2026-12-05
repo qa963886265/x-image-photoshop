@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>即杏智绘</title>
-  <link rel="stylesheet" href="styles-v1.7.77.css?v=1.10.224-update-check" />
+  <link rel="stylesheet" href="styles-v1.7.77.css?v=1.10.229-cache2-disposal-r6" />
   <link rel="stylesheet" href="theme-colors-v1.10.67.css" />
   <style>
     #referenceList > #referenceAddWrap {
@@ -58,7 +58,7 @@
           </span>
           <div class="brand-copy">
             <strong id="pluginName" class="plugin-name">即杏智绘</strong>
-            <span id="pluginVersion" class="plugin-version" role="button" tabindex="0" title="检查更新">v1.10.224</span>
+          <span id="pluginVersion" class="plugin-version" role="button" tabindex="0" title="检查更新">v1.10.229</span>
           </div>
         </div>
         <div id="notificationLayer" class="notification-layer is-hidden" aria-live="polite">
@@ -125,6 +125,16 @@
           <textarea id="promptContinuationCapture" class="prompt-continuation-capture is-hidden" maxlength="20000" tabindex="-1" aria-label="继续输入提示词"></textarea>
           <span id="promptContinuationCaret" class="prompt-continuation-caret is-hidden" aria-hidden="true"></span>
         </div>
+        <section id="promptOptimizationReview" class="prompt-optimization-drawer is-hidden" role="region" aria-label="优化后的提示词" aria-hidden="true">
+          <div class="prompt-editor-shell prompt-optimization-result-shell">
+            <textarea id="promptOptimizationResult" class="prompt-editor" rows="4" readonly aria-label="优化后的提示词"></textarea>
+          </div>
+          <div class="prompt-optimization-actions">
+            <button id="promptOptimizationCopy" class="action-button" type="button">复制提示词</button>
+            <button id="promptOptimizationKeep" class="action-button" type="button">放弃优化稿</button>
+            <button id="promptOptimizationAccept" class="primary-button" type="button">使用优化稿</button>
+          </div>
+        </section>
         <div id="editorMorePanel" class="editor-more-panel" role="region" aria-label="生成设置">
         <div class="parameter-row">
           <div class="parameter-field model-field">
@@ -719,7 +729,7 @@
         <section class="workflow-card settings-card settings-about is-hidden" data-settings-section-panel="defaults" aria-labelledby="settingsAboutHeading">
           <div class="section-heading compact">
             <h2 id="settingsAboutHeading"><span class="section-number" aria-hidden="true">03</span>插件</h2>
-            <span id="settingsVersion">v1.10.224</span>
+            <span id="settingsVersion">v1.10.229</span>
           </div>
           <div class="settings-actions">
             <button id="settingsCheckUpdate" class="action-button" type="button">检查更新</button>
@@ -748,23 +758,6 @@
       </section>
 
     </main>
-
-    <div id="promptOptimizationReview" class="prompt-optimization-review is-hidden" role="dialog" aria-modal="true" aria-labelledby="promptOptimizationReviewTitle" aria-hidden="true">
-      <section class="prompt-optimization-dialog">
-        <div class="prompt-optimization-heading">
-          <span class="prompt-optimization-eyebrow">提示词优化</span>
-          <h2 id="promptOptimizationReviewTitle">优化结果预览</h2>
-          <p>检查优化内容，再决定是否应用到提示词。</p>
-        </div>
-        <div class="prompt-editor-shell prompt-optimization-result-shell">
-          <textarea id="promptOptimizationResult" class="prompt-editor" rows="5" readonly aria-label="优化后的提示词"></textarea>
-        </div>
-        <div class="prompt-optimization-actions">
-          <button id="promptOptimizationKeep" class="action-button" type="button">保留原文</button>
-          <button id="promptOptimizationAccept" class="primary-button" type="button">采用优化稿</button>
-        </div>
-      </section>
-    </div>
 
     <div id="resultPreviewOverlay" class="result-preview-overlay is-hidden" role="dialog" aria-modal="true" aria-label="生成结果放大预览">
       <div id="resultPreviewViewport" class="result-preview-viewport" tabindex="0" aria-label="生成结果大图预览">
@@ -827,6 +820,6 @@
       </div>
     </div>
 
-  <script src="main-v1.7.77.js?v=1.10.224-update-check"></script>
+  <script src="main-v1.7.77.js?v=1.10.229-mascot-saturation-r7"></script>
   </body>
 </html>
