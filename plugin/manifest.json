@@ -1,7 +1,7 @@
 {
   "id": "llai.psapi.selectioneditor",
   "name": "即杏智绘",
-  "version": "1.10.223",
+  "version": "1.10.224",
   "main": "index.html",
   "manifestVersion": 6,
   "host": {
