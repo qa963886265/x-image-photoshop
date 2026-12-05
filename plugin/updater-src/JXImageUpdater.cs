@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("即杏智绘 Photoshop 插件更新程序")]
 [assembly: AssemblyCompany("即杏智绘项目团队")]
 [assembly: AssemblyProduct("即杏智绘")]
-[assembly: AssemblyVersion("1.10.50.0")]
-[assembly: AssemblyFileVersion("1.10.50.0")]
+[assembly: AssemblyVersion("1.10.67.0")]
+[assembly: AssemblyFileVersion("1.10.67.0")]
 
 namespace JXImageUpdater
 {
@@ -118,10 +118,10 @@ namespace JXImageUpdater
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
             string currentVersion = ReadPluginVersion(Path.Combine(installDirectory, "manifest.json"));
             ReleaseInfo release = ReadLatestRelease();
-            if (CompareVersions(release.Version, currentVersion) == 0)
+            if (CompareVersions(release.Version, currentVersion) <= 0)
             {
                 MessageBox.Show(
-                    "当前已经是最新版 v" + currentVersion + "。",
+                    "当前已经是最新版或更新服务器版本不高于当前版本 v" + currentVersion + "。",
                     "即杏智绘更新",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information

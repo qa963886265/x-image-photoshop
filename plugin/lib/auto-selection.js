@@ -21,6 +21,26 @@ function classifyReference(labels) {
   return first.pixels >= labels.length * 0.03 && first.pixels >= second.pixels * 2 ? first.part : null;
 }
 
+function classifyOutfitReference(labels) {
+  const counts = new Uint32Array(18);
+  for (const value of labels) {
+    if (value > 17) throw new Error("本地识别结果类别无效");
+    counts[value]++;
+  }
+  const headPixels = PARTS.head.reduce((sum, value) => sum + counts[value], 0);
+  const ranked = [["upper", PARTS.upper], ["lower", PARTS.lower], ["dress", PARTS.dress], ["shoes", PARTS.shoes]]
+    .map(([part, classes]) => ({ part, pixels: classes.reduce((sum, value) => sum + counts[value], 0) }))
+    .sort((a, b) => b.pixels - a.pixels);
+  const [first, second] = ranked;
+  // A portrait reference should be recognized as a head before full-body
+  // context rules reject it as a garment-only image.
+  if (headPixels >= labels.length * 0.03 && headPixels >= first.pixels) return "head";
+  const face = counts[11] >= labels.length * 0.001;
+  const lowerBody = counts[5] + counts[6] + counts[9] + counts[10] + counts[12] + counts[13];
+  if (face && lowerBody >= labels.length * 0.01) return null;
+  return first.pixels >= labels.length * 0.03 && first.pixels >= second.pixels * 1.5 ? first.part : null;
+}
+
 function resolveReferencePart(parts) {
   const known = [...new Set(parts.filter(Boolean))];
   if (known.includes("head")) return "head";
@@ -31,14 +51,14 @@ function resolveReferencePart(parts) {
 
 function resolveGarmentAssignments(referenceParts, firstImageIndex = 2) {
   if (!Array.isArray(referenceParts) || referenceParts.length < 1 || !Number.isInteger(firstImageIndex) || firstImageIndex < 2) {
-    throw new Error("至少需要一张服装参考图");
+    throw new Error("至少需要一张服装或头部参考图");
   }
-  const supported = new Set(["upper", "lower", "dress", "shoes"]);
+  const supported = new Set(["upper", "lower", "dress", "shoes", "head"]);
   const assignments = [];
   for (let index = 0; index < referenceParts.length; index += 1) {
     const part = referenceParts[index];
     if (!supported.has(part)) {
-      throw new Error(`图${firstImageIndex + index}未能明确识别为上衣、下装、连衣裙或鞋，请换用单品图`);
+      throw new Error(`图${firstImageIndex + index}未能明确识别头部或服装类别，请使用主体清晰可见的参考图后重试`);
     }
     let assignment = assignments.find((item) => item.part === part);
     if (!assignment) {
@@ -50,20 +70,48 @@ function resolveGarmentAssignments(referenceParts, firstImageIndex = 2) {
   return assignments;
 }
 
-function garmentReplacementPrompt(assignments) {
-  if (!Array.isArray(assignments) || !assignments.length) throw new Error("没有可用于换装的服装参考图");
+function garmentReplacementPrompt(assignments, options = {}) {
+  if (!Array.isArray(assignments) || !assignments.length) throw new Error("没有可用于自动框选的参考图");
   const imageNames = ["一", "二", "三", "四", "五", "六", "七"];
   const referenceName = (index) => `图${imageNames[index - 1] || index}`;
+  if (options.replacedWholeDress) {
+    const upperReferences = assignments.filter((item) => item.part === "upper")
+      .flatMap((item) => item.referenceIndexes || []).map(referenceName).join("、");
+    const lowerReferences = assignments.filter((item) => item.part === "lower")
+      .flatMap((item) => item.referenceIndexes || []).map(referenceName).join("、");
+    const headReferences = assignments.filter((item) => item.part === "head")
+      .flatMap((item) => item.referenceIndexes || []).map(referenceName).join("、");
+    const shoeReferences = assignments.filter((item) => item.part === "shoes")
+      .flatMap((item) => item.referenceIndexes || []).map(referenceName).join("、");
+    const replacement = [
+      upperReferences ? `${upperReferences}的上衣` : "",
+      lowerReferences ? `${lowerReferences}的下装` : ""
+    ].filter(Boolean).join("和");
+    const missingPart = !upperReferences ? "上衣" : !lowerReferences ? "下装" : "";
+    const headEdit = headReferences ? `同时依据${headReferences}修复头部和发型。` : "";
+    const shoeEdit = shoeReferences ? `鞋子替换为${shoeReferences}的鞋子。` : "保持鞋子不变。";
+    return `将图一的整条连衣裙替换为${replacement}${missingPart ? `，自然补全与参考服装协调的${missingPart}` : ""}。还原参考服装的颜色、版型和细节，保持人物姿势、手臂和腿部不变。${headEdit}${shoeEdit}`;
+  }
   const mapping = assignments.map((assignment) => {
-    const garment = { upper: "上衣", lower: "裤子", dress: "连衣裙", shoes: "鞋子" }[assignment.part];
     const sources = (assignment.referenceIndexes || []).map(referenceName).join("、");
+    if (!sources) throw new Error("参考图对应关系无效");
+    if (assignment.part === "head") {
+      return `根据${sources}的头部参考，修复图一的头部（含头发），匹配脸型、五官、发型和发色，同时保留图一的头部角度、表情、光线及服装不变。`;
+    }
+    const garment = { upper: "上装", lower: "下装", dress: "连衣裙", shoes: "鞋子" }[assignment.part];
     if (!garment || !sources) throw new Error("服装参考图对应关系无效");
-    return `将图一的${garment}替换为${sources}的${garment}，保持${sources}的颜色和细节一致性。`;
+    const lengthInstruction = {
+      upper: `若${sources}为长外套或大衣，衣摆长度以参考图为准，按人体轮廓自然延展，并保留衣摆以下未覆盖的下装和鞋子。`,
+      lower: `裤长或裙长以${sources}为准；短款换成长款时，按参考图自然延展至对应长度，并保持鞋子不变。`,
+      dress: `裙长以${sources}为准；短裙换成长裙时，自然延展裙摆至参考图对应长度，并保持鞋子不变。`,
+      shoes: ""
+    }[assignment.part];
+    return `将图一的${garment}替换为${sources}的${garment}，保持${sources}的颜色和细节一致性。${lengthInstruction}`;
   });
   return mapping.join("\n");
 }
 
-function selectionPlan(labels, mapWidth, mapHeight, width, height, part) {
+function selectionPlan(labels, mapWidth, mapHeight, width, height, part, options = {}) {
   const selectedParts = Array.isArray(part) ? [...new Set(part)] : [part];
   if (!selectedParts.length || selectedParts.some((value) => !Object.prototype.hasOwnProperty.call(PARTS, value))) {
     throw new Error("请选择有效的识别区域");
@@ -72,21 +120,215 @@ function selectionPlan(labels, mapWidth, mapHeight, width, height, part) {
       Math.min(mapWidth, mapHeight, width, height) < 1 ||
       mapWidth > 1024 || mapHeight > 1024 || labels.length !== mapWidth * mapHeight) throw new Error("识别结果尺寸无效");
   const wanted = new Set(selectedParts.flatMap((value) => PARTS[value]));
-  let left = mapWidth, top = mapHeight, right = 0, bottom = 0, count = 0;
+  const extendibleGarment = selectedParts.some((selectedPart) => ["upper", "lower", "dress"].includes(selectedPart));
+  const headOnly = selectedParts.length === 1 && selectedParts[0] === "head";
+  let headBottomLimit = mapHeight;
+  if (headOnly) {
+    let headLeft = mapWidth, headTop = mapHeight, headRight = 0;
+    let faceTop = mapHeight, faceBottom = 0, faceCount = 0;
+    for (let y = 0; y < mapHeight; y++) for (let x = 0; x < mapWidth; x++) {
+      const value = labels[y * mapWidth + x];
+      if (wanted.has(value)) {
+        headLeft = Math.min(headLeft, x);
+        headTop = Math.min(headTop, y);
+        headRight = Math.max(headRight, x + 1);
+      }
+      if (value === 11) {
+        faceTop = Math.min(faceTop, y);
+        faceBottom = Math.max(faceBottom, y + 1);
+        faceCount++;
+      }
+    }
+    if (faceCount >= Math.max(4, mapWidth * mapHeight * 0.0001)) {
+      const faceHeight = faceBottom - faceTop;
+      const headWidth = headRight - headLeft;
+      const faceAnchoredBottom = faceBottom + Math.ceil(faceHeight * 0.45);
+      const maximumHeadHeight = Math.max(Math.ceil(faceHeight * 1.8), Math.ceil(headWidth * 1.15));
+      headBottomLimit = Math.min(mapHeight, faceAnchoredBottom, headTop + maximumHeadHeight);
+    } else if (headRight > headLeft && headTop < mapHeight) {
+      const fallbackHeight = Math.max(Math.ceil((headRight - headLeft) * 1.2), Math.ceil(mapHeight * 0.1));
+      headBottomLimit = Math.min(mapHeight, headTop + fallbackHeight);
+    }
+  }
+  let left = mapWidth, top = mapHeight, right = 0, bottom = 0, extendedGarmentBottom = 0, count = 0;
+  let dressLeft = mapWidth, dressTop = mapHeight, dressRight = 0, dressBottom = 0, dressCount = 0;
+  let legLeft = mapWidth, legTop = mapHeight, legRight = 0, legBottom = 0, legCount = 0;
+  let armLeft = mapWidth, armTop = mapHeight, armRight = 0, armBottom = 0, armCount = 0;
+  let upperPixelCount = 0, upperBottom = 0;
+  let faceTop = mapHeight, faceBottom = 0, faceCount = 0, lowerGarmentTop = mapHeight;
   for (let y = 0; y < mapHeight; y++) for (let x = 0; x < mapWidth; x++) {
     const value = labels[y * mapWidth + x];
     if (value > 17) throw new Error("本地识别结果类别无效");
-    if (!wanted.has(value)) continue;
+    if (value === 7) {
+      dressLeft = Math.min(dressLeft, x);
+      dressTop = Math.min(dressTop, y);
+      dressRight = Math.max(dressRight, x + 1);
+      dressBottom = Math.max(dressBottom, y + 1);
+      dressCount++;
+    }
+    if (PARTS.upper.includes(value)) {
+      upperPixelCount++;
+      upperBottom = Math.max(upperBottom, y + 1);
+    }
+    if ([12, 13].includes(value)) {
+      legLeft = Math.min(legLeft, x);
+      legTop = Math.min(legTop, y);
+      legRight = Math.max(legRight, x + 1);
+      legBottom = Math.max(legBottom, y + 1);
+      legCount++;
+    }
+    if ([14, 15].includes(value)) {
+      armLeft = Math.min(armLeft, x);
+      armTop = Math.min(armTop, y);
+      armRight = Math.max(armRight, x + 1);
+      armBottom = Math.max(armBottom, y + 1);
+      armCount++;
+    }
+    if (value === 11) {
+      faceTop = Math.min(faceTop, y);
+      faceBottom = Math.max(faceBottom, y + 1);
+      faceCount++;
+    }
+    if ([5, 6, 8].includes(value)) lowerGarmentTop = Math.min(lowerGarmentTop, y);
+    if (options.extendForReferenceLength && extendibleGarment && [5, 6, 8, 12, 13].includes(value)) {
+      extendedGarmentBottom = Math.max(extendedGarmentBottom, y + 1);
+    }
+    if (!wanted.has(value) || (headOnly && y >= headBottomLimit)) continue;
     count++;
     left = Math.min(left, x); top = Math.min(top, y);
     right = Math.max(right, x + 1); bottom = Math.max(bottom, y + 1);
   }
-  if (count < Math.max(8, mapWidth * mapHeight * 0.0003)) throw new Error("没有识别到该区域，请更换类别或手动框选");
-  const target = { left: Math.floor(left * width / mapWidth), top: Math.floor(top * height / mapHeight),
-    right: Math.ceil(right * width / mapWidth), bottom: Math.ceil(bottom * height / mapHeight) };
+  const minimumCount = Math.max(8, mapWidth * mapHeight * 0.0003);
+  let fallbackBand = null;
+  let fallbackBandLabels = null;
+  let fallbackKind = "";
+  const outfitSeparationGap = Math.max(3, Math.ceil(mapHeight * 0.015));
+  const hasSeparateTopAndSkirt = upperPixelCount >= minimumCount && dressCount >= minimumCount &&
+    dressTop > upperBottom + outfitSeparationGap;
+  const canReplaceDress = selectedParts.some((value) => ["upper", "lower"].includes(value)) &&
+    selectedParts.every((value) => ["upper", "lower", "head", "shoes"].includes(value)) &&
+    dressCount >= minimumCount;
+  const shouldReplaceWholeDress = canReplaceDress && !hasSeparateTopAndSkirt;
+  if (selectedParts.includes("dress") && dressCount < minimumCount) {
+    const outfitLabels = new Set([...PARTS.upper, ...PARTS.lower]);
+    let outfitCount = 0;
+    for (let y = 0; y < mapHeight; y++) for (let x = 0; x < mapWidth; x++) {
+      const value = labels[y * mapWidth + x];
+      if (!outfitLabels.has(value)) continue;
+      left = Math.min(left, x);
+      top = Math.min(top, y);
+      right = Math.max(right, x + 1);
+      bottom = Math.max(bottom, y + 1);
+      outfitCount++;
+      wanted.add(value);
+    }
+    if (outfitCount < minimumCount) throw new Error("没有识别到该区域，请更换类别或手动框选");
+    count += outfitCount;
+    fallbackKind = "outfit";
+  } else if (hasSeparateTopAndSkirt && selectedParts.includes("lower")) {
+    left = Math.min(left, dressLeft);
+    top = Math.min(top, dressTop);
+    right = Math.max(right, dressRight);
+    bottom = Math.max(bottom, dressBottom);
+    count += dressCount;
+    wanted.add(7);
+    fallbackBand = { top: dressTop, bottom: dressBottom };
+    fallbackBandLabels = new Set([7]);
+    fallbackKind = "separate-outfit";
+  } else if (shouldReplaceWholeDress) {
+    left = Math.min(left, dressLeft);
+    top = Math.min(top, dressTop);
+    right = Math.max(right, dressRight);
+    bottom = Math.max(bottom, dressBottom);
+    count += dressCount;
+    wanted.add(7);
+    fallbackBand = { top: dressTop, bottom: dressBottom };
+    fallbackBandLabels = new Set([7]);
+    fallbackKind = "dress";
+  } else if (count < minimumCount) {
+    const canUseLegsForLower = selectedParts.length === 1 && selectedParts[0] === "lower" && legCount >= minimumCount;
+    const canUseLegsForShoes = selectedParts.length === 1 && selectedParts[0] === "shoes" && legCount >= minimumCount;
+    const canUseArmsForUpper = selectedParts.length === 1 && selectedParts[0] === "upper" &&
+      armCount >= minimumCount && (faceCount > 0 || lowerGarmentTop < mapHeight);
+
+    if (canUseLegsForLower) {
+      left = legLeft;
+      top = legTop;
+      right = legRight;
+      bottom = legBottom;
+      count = legCount;
+      wanted.add(12);
+      wanted.add(13);
+      fallbackKind = "legs";
+    } else if (canUseLegsForShoes) {
+      const bandTop = legTop + Math.floor((legBottom - legTop) * 0.84);
+      left = mapWidth;
+      right = 0;
+      count = 0;
+      for (let y = bandTop; y < legBottom; y++) for (let x = legLeft; x < legRight; x++) {
+        if (![12, 13].includes(labels[y * mapWidth + x])) continue;
+        left = Math.min(left, x);
+        right = Math.max(right, x + 1);
+        count++;
+      }
+      top = bandTop;
+      bottom = legBottom;
+      wanted.add(12);
+      wanted.add(13);
+      fallbackBand = { top: bandTop, bottom: legBottom };
+      fallbackBandLabels = new Set([12, 13]);
+      fallbackKind = "feet";
+    } else if (canUseArmsForUpper) {
+      const faceHeight = faceBottom > faceTop ? faceBottom - faceTop : 0;
+      const bandTop = faceHeight ? Math.max(armTop, faceBottom - Math.ceil(faceHeight * 0.15)) : armTop;
+      const bandBottom = lowerGarmentTop > bandTop
+        ? lowerGarmentTop
+        : Math.min(armBottom, bandTop + Math.ceil(mapHeight * 0.3));
+      left = mapWidth;
+      right = 0;
+      count = 0;
+      for (let y = bandTop; y < bandBottom; y++) for (let x = armLeft; x < armRight; x++) {
+        if (![14, 15].includes(labels[y * mapWidth + x])) continue;
+        left = Math.min(left, x);
+        right = Math.max(right, x + 1);
+        count++;
+      }
+      top = bandTop;
+      bottom = bandBottom;
+      wanted.add(14);
+      wanted.add(15);
+      fallbackBand = { top: bandTop, bottom: bandBottom };
+      fallbackBandLabels = new Set([14, 15]);
+      fallbackKind = "torso";
+    }
+    if (count < minimumCount) throw new Error("没有识别到该区域，请更换类别或手动框选");
+  }
+  const needsAnkleLength = selectedParts.includes("lower") || selectedParts.includes("dress");
+  const upperOnly = selectedParts.includes("upper") && !needsAnkleLength;
+  const targetUpperHeight = bottom - top;
+  const upperToLegHeight = extendedGarmentBottom - top;
+  const shortTargetUpper = upperOnly && upperToLegHeight > 0 &&
+    targetUpperHeight / upperToLegHeight < 0.3;
+  const extendUpperThroughBody = options.extendUpperToLegs || shortTargetUpper;
+  const upperNeckPadding = selectedParts.includes("upper") ? Math.ceil(mapHeight * 0.025) : 0;
+  const targetTop = Math.max(0, top - upperNeckPadding);
+  const targetBottom = fallbackKind === "dress"
+    ? bottom
+    : needsAnkleLength
+    ? Math.max(bottom, extendedGarmentBottom)
+    : upperOnly && fallbackKind !== "dress" && extendedGarmentBottom > bottom
+    ? extendUpperThroughBody
+      ? extendedGarmentBottom
+      : Math.ceil((bottom + extendedGarmentBottom) / 2)
+    : bottom;
+  const target = { left: Math.floor(left * width / mapWidth), top: Math.floor(targetTop * height / mapHeight),
+    right: Math.ceil(right * width / mapWidth), bottom: Math.ceil(targetBottom * height / mapHeight) };
   const targetWidth = target.right - target.left, targetHeight = target.bottom - target.top;
-  const margin = Math.max(8, Math.round(Math.max(targetWidth, targetHeight) * 0.06)) + 8;
-  const candidates = [[1, 1], [3, 4], [4, 3]].flatMap(([rw, rh]) => {
+  const margin = headOnly
+    ? Math.round(Math.max(targetWidth, targetHeight) * 0.12)
+    : Math.max(8, Math.round(Math.max(targetWidth, targetHeight) * 0.06)) + 8;
+  const ratios = headOnly ? [[1, 1]] : [[9, 16], [2, 3], [1, 1], [3, 4], [4, 3]];
+  const candidates = ratios.flatMap(([rw, rh]) => {
     const required = Math.ceil(Math.max(targetWidth / rw, targetHeight / rh));
     const available = Math.floor(Math.min(width / rw, height / rh));
     if (required > available) return [];
@@ -94,7 +336,7 @@ function selectionPlan(labels, mapWidth, mapHeight, width, height, part) {
     return [{ width: rw * scale, height: rh * scale, ratio: `${rw}:${rh}` }];
   });
   candidates.sort((a, b) => a.width * a.height - b.width * b.height);
-  if (!candidates.length) throw new Error("完整区域放不进画布内的 3:4、1:1 或 4:3 选区，请先扩展画布或手动框选");
+  if (!candidates.length) throw new Error("完整区域放不进画布内的 9:16、2:3、1:1、3:4 或 4:3 选区，请先扩展画布或手动框选");
   const { width: cropWidth, height: cropHeight, ratio } = candidates[0];
   if (cropWidth * cropHeight > 12 * 1024 * 1024) throw new Error("自动修图区域过大，请先缩小文档后重试");
   const x = Math.max(0, Math.min(width - cropWidth, Math.round((target.left + target.right - cropWidth) / 2)));
@@ -115,12 +357,16 @@ function selectionPlan(labels, mapWidth, mapHeight, width, height, part) {
     for (let px = 0; px < cropWidth; px++) {
       const col = Math.min(mapWidth - 1, Math.floor((x + px + 0.5) * mapWidth / width));
       const label = labels[row * mapWidth + col];
-      if (wanted.has(label) && (selectedParts.includes("head") || !protection[row * mapWidth + col])) {
+      const insideFallbackBand = !fallbackBand || !fallbackBandLabels.has(label) ||
+        (row >= fallbackBand.top && row < fallbackBand.bottom);
+      if (wanted.has(label) && insideFallbackBand && (!headOnly || row < headBottomLimit) &&
+          (selectedParts.includes("head") || !protection[row * mapWidth + col])) {
         bytes[py * cropWidth + px] = 255;
       }
     }
   }
-  return { bounds, target, ratio, part: selectedParts.length === 1 ? selectedParts[0] : selectedParts,
+  return { bounds, target, ratio, replacedWholeDress: fallbackKind === "dress",
+    part: selectedParts.length === 1 ? selectedParts[0] : selectedParts,
     parts: selectedParts, mask: { bytes, width: cropWidth, height: cropHeight, bounds } };
 }
 
@@ -379,9 +625,14 @@ function createLocalSelectionClient({ folder, textFormat, launch, decodeBase64, 
       const parsed = await parse(image, "reference");
       return parsed.labels ? classifyReference(parsed.labels) : parsed.referencePart;
     },
-    async detect(image, width, height, part) {
+    async classifyOutfitReference(image) {
+      const parsed = await parse(image, "reference");
+      if (parsed.labels) return classifyOutfitReference(parsed.labels);
+      return ["upper", "lower", "dress", "shoes", "head"].includes(parsed.referencePart) ? parsed.referencePart : null;
+    },
+    async detect(image, width, height, part, options = {}) {
       const parsed = await parse(image);
-      return { ...selectionPlan(parsed.labels, parsed.width, parsed.height, width, height, part), inferenceMs: parsed.inferenceMs };
+      return { ...selectionPlan(parsed.labels, parsed.width, parsed.height, width, height, part, options), inferenceMs: parsed.inferenceMs };
     },
     async detectGarments(image, width, height) {
       const parsed = await parse(image);
@@ -391,4 +642,4 @@ function createLocalSelectionClient({ folder, textFormat, launch, decodeBase64, 
   };
 }
 
-module.exports = { PROTOCOL, PARTS, PART_LABELS, classifyReference, resolveReferencePart, resolveGarmentAssignments, garmentReplacementPrompt, selectionPlan, garmentSelectionPlans, featherMaskInward, featherMaskPercent, decontaminateGarmentEdge, refineGarmentMatte, defaultRepairPrompt, createLocalSelectionClient };
+module.exports = { PROTOCOL, PARTS, PART_LABELS, classifyReference, classifyOutfitReference, resolveReferencePart, resolveGarmentAssignments, garmentReplacementPrompt, selectionPlan, garmentSelectionPlans, featherMaskInward, featherMaskPercent, decontaminateGarmentEdge, refineGarmentMatte, defaultRepairPrompt, createLocalSelectionClient };

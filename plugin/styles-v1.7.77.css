@@ -124,6 +124,10 @@ button {
   padding: 0 8px 8px !important;
 }
 
+#appShell {
+  padding-bottom: 2px !important;
+}
+
 .plugin-identity {
   position: relative;
   display: flex;
@@ -136,7 +140,7 @@ button {
   padding: 0;
   overflow: hidden;
   border: 1px solid rgba(125, 101, 69, 0.36);
-  border-radius: 17px;
+  border-radius: 8px;
   color: var(--ink);
   background: linear-gradient(135deg, #fffdf3 0%, #f5eed7 100%);
   box-shadow: 0 3px 0 rgba(97, 120, 81, 0.3), 0 5px 10px rgba(70, 97, 68, 0.1);
@@ -185,7 +189,7 @@ button {
   margin-right: 4px;
   flex: 0 0 24px;
   border: 1px solid #d7ae45;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--yellow);
   box-shadow: inset 0 -3px 0 rgba(185, 137, 36, 0.16);
 }
@@ -246,7 +250,7 @@ button {
   max-height: 20px;
   padding: 0 5px;
   border: 1px solid #d68c98;
-  border-radius: 7px 9px 7px 9px;
+  border-radius: 8px 8px 8px 8px;
   color: #8e4e5c;
   background: #ffd8de;
   box-shadow: 0 1px 0 rgba(177, 95, 109, 0.24);
@@ -258,7 +262,7 @@ button {
   white-space: nowrap;
   text-align: center;
   font-family: inherit;
-  cursor: pointer;
+  cursor: default;
   appearance: none;
   -webkit-appearance: none;
   transition:
@@ -305,7 +309,7 @@ button {
   box-sizing: border-box;
   overflow: hidden;
   border: 1px solid #c9bda5;
-  border-radius: 12px;
+  border-radius: 8px;
   background: rgba(255, 253, 245, 0.82);
 }
 
@@ -322,11 +326,11 @@ button {
   min-width: 28px;
   flex: 0 0 28px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 8px;
   color: #806f57;
   background: transparent;
   box-shadow: none;
-  cursor: pointer;
+  cursor: default;
   font-size: 9px;
   font-weight: 900;
   appearance: none;
@@ -448,7 +452,7 @@ button {
   min-width: 100px !important;
   flex-basis: 100px !important;
   border: 1px solid #d7ae45 !important;
-  border-radius: 10px !important;
+  border-radius: 8px !important;
   background: var(--yellow) !important;
   box-shadow: inset 0 -3px 0 rgba(185, 137, 36, 0.16) !important;
   box-sizing: border-box !important;
@@ -461,7 +465,7 @@ button {
   height: 24px !important;
   padding: 3px !important;
   border: 1px solid #d7ae45 !important;
-  border-radius: 7px !important;
+  border-radius: 8px !important;
   background: var(--yellow) !important;
   box-shadow: inset 0 -3px 0 rgba(185, 137, 36, 0.16) !important;
   box-sizing: border-box !important;
@@ -719,7 +723,7 @@ button {
   flex: 0 0 78px !important;
   height: 24px !important;
   border: 1px solid #d7ae45 !important;
-  border-radius: 7px !important;
+  border-radius: 8px !important;
   background: var(--yellow) !important;
   box-shadow: inset 0 -3px 0 rgba(185, 137, 36, 0.16) !important;
   box-sizing: border-box !important;
@@ -855,7 +859,7 @@ button {
   text-align: left !important;
   appearance: none !important;
   -webkit-appearance: none !important;
-  cursor: pointer !important;
+  cursor: default !important;
   user-select: none !important;
 }
 
@@ -955,7 +959,7 @@ button {
   margin: 0 0 7px;
   padding: 7px 10px;
   border: 2px solid rgba(112, 170, 149, 0.52);
-  border-radius: 17px;
+  border-radius: 8px;
   background: linear-gradient(135deg, rgba(239, 250, 244, 0.94), rgba(255, 250, 225, 0.88));
   box-shadow: 0 3px 0 rgba(86, 128, 112, 0.16);
 }
@@ -1004,7 +1008,7 @@ button {
   min-width: 0;
   padding: 7px 8px;
   border: 2px solid rgba(188, 176, 148, 0.8);
-  border-radius: 15px;
+  border-radius: 8px;
   color: #806f57;
   background: rgba(255, 253, 245, 0.82);
   box-shadow: 0 3px 0 rgba(107, 90, 66, 0.12);
@@ -1117,7 +1121,7 @@ button {
   margin-bottom: 6px;
   overflow: hidden;
   border: 1px solid #83ae9c;
-  border-radius: 7px;
+  border-radius: 8px;
   background: #eef8f2;
 }
 
@@ -1167,7 +1171,7 @@ button {
   margin: 0 4px 4px 0;
   overflow: hidden;
   border: 1px solid #c9b99d;
-  border-radius: 6px;
+  border-radius: 8px;
   background: #f4ead8;
 }
 
@@ -1188,7 +1192,7 @@ button {
   bottom: 2px;
   min-width: 14px;
   padding: 1px 3px;
-  border-radius: 4px;
+  border-radius: 8px;
   color: #ffffff;
   background: rgba(55, 91, 75, 0.75);
   font-size: 7px;
@@ -1239,10 +1243,10 @@ button {
   padding: 6px;
   flex: 1 1 0;
   border: 1px solid #cbbda4;
-  border-radius: 7px;
+  border-radius: 8px;
   color: #806f57;
   background: rgba(255, 253, 245, 0.72);
-  cursor: pointer;
+  cursor: default;
   appearance: none;
   -webkit-appearance: none;
   font-family: inherit;
@@ -1357,7 +1361,7 @@ button {
   margin-bottom: 6px;
   overflow: hidden;
   border: 2px solid var(--line);
-  border-radius: 21px;
+  border-radius: 8px;
   color: var(--ink);
   background: var(--parchment);
   box-shadow: 0 4px 0 rgba(107, 90, 66, 0.16), 0 8px 20px rgba(72, 91, 66, 0.08);
@@ -1482,7 +1486,7 @@ button {
   height: 22px;
   margin-right: 7px;
   padding: 0 7px;
-  border-radius: 10px 12px 9px 13px;
+  border-radius: 8px 8px 8px 8px;
   color: #ffffff;
   background: var(--teal);
   box-shadow: inset 0 -2px 0 rgba(13, 124, 115, 0.18);
@@ -1533,7 +1537,7 @@ button {
   min-height: 25px;
   padding: 2px 10px;
   border: 2px solid #6fb4a2;
-  border-radius: 13px 15px 12px 16px;
+  border-radius: 8px 8px 8px 8px;
   color: #407665;
   background: #d6f4e8;
   box-shadow: 0 2px 0 rgba(65, 130, 111, 0.13);
@@ -1633,11 +1637,11 @@ button {
   min-height: 34px;
   padding: 4px 10px;
   border: 2px solid var(--line-strong);
-  border-radius: 18px;
+  border-radius: 8px;
   color: var(--ink);
   background: var(--parchment-light);
   box-shadow: 0 4px 0 var(--shadow);
-  cursor: pointer;
+  cursor: default;
   font-weight: 800;
   letter-spacing: 0.01em;
   line-height: 1.15;
@@ -1673,7 +1677,7 @@ button {
   padding: 6px 6px 0;
   overflow: visible;
   border: 2px solid #79bba8;
-  border-radius: 18px;
+  border-radius: 8px;
   background: rgba(255, 253, 243, 0.84);
   box-shadow: inset 0 2px 0 rgba(90, 126, 105, 0.06);
 }
@@ -1706,7 +1710,7 @@ button {
   margin: 0;
   overflow: hidden;
   border: 2px solid #c7b99e;
-  border-radius: 16px;
+  border-radius: 8px;
   background: #f2ead6;
 }
 
@@ -1808,10 +1812,10 @@ button {
   padding: 0;
   margin: 0;
   border: 2px solid #70aa95;
-  border-radius: 16px;
+  border-radius: 8px;
   color: #4f8e75;
   background: #effaf4;
-  cursor: pointer;
+  cursor: default;
   font-size: 44px;
   font-weight: 600;
   line-height: 1;
@@ -1847,7 +1851,7 @@ button {
   box-sizing: border-box;
   overflow: hidden;
   border: 2px solid #70aa95;
-  border-radius: 16px;
+  border-radius: 8px;
   background: #ffeea0;
   box-shadow: inset 0 -3px 0 rgba(174, 130, 43, 0.15);
 }
@@ -1868,45 +1872,29 @@ button {
   padding: 2px 3px 2px 21px;
   flex: 1 1 0;
   border: 0;
-  border-radius: 14px;
+  border-radius: 8px;
   color: var(--ink);
   background: transparent;
   box-shadow: none;
-  cursor: pointer;
+  cursor: default;
   font-size: 9px;
   font-weight: 600;
   line-height: 1.3;
   text-align: left;
 }
 
-.reference-source-menu button::before {
-  position: absolute;
-  top: 50%;
-  left: 2px;
-  width: 17px;
-  height: 17px;
-  content: "";
-  opacity: 0;
-  transform: translateY(-50%);
-  pointer-events: none;
-  background: url("assets/animal-island-ui/images/select-cursor.png") center / contain no-repeat;
-}
 
 .reference-source-menu button:last-child {
   margin-bottom: 0;
 }
 
 .reference-source-menu button:hover:not(:disabled),
-.reference-source-menu button:focus:not(:disabled) {
+.reference-source-menu button:focus-visible:not(:disabled) {
   color: var(--ink-strong);
   background: rgba(255, 255, 255, 0.55);
   opacity: 1;
 }
 
-.reference-source-menu button:hover:not(:disabled)::before,
-.reference-source-menu button:focus:not(:disabled)::before {
-  opacity: 1;
-}
 
 .reference-source-menu button:active:not(:disabled) {
   color: #60491f;
@@ -1923,7 +1911,7 @@ button {
   display: block;
   padding: 0;
   border: 2px dashed rgba(79, 142, 117, 0.52);
-  border-radius: 10px;
+  border-radius: 8px;
   background: transparent;
   pointer-events: none;
 }
@@ -1935,7 +1923,7 @@ button {
   left: 50%;
   display: block;
   content: "";
-  border-radius: 4px;
+  border-radius: 8px;
   background: #7fae9b;
   transform: translate(-50%, -50%);
 }
@@ -1973,7 +1961,7 @@ button {
   left: 0;
   width: 100%;
   height: 100%;
-  border-radius: 14px;
+  border-radius: 8px;
 }
 
 .reference-thumb-image {
@@ -1995,7 +1983,7 @@ button {
   height: auto;
   padding: 0;
   border: 0;
-  border-radius: 10px 12px 9px 13px;
+  border-radius: 8px 8px 8px 8px;
   color: #6c5127;
   background: transparent;
   box-shadow: none;
@@ -2027,7 +2015,7 @@ button {
   color: #ffffff;
   background: rgba(224, 90, 90, 0.9);
   box-shadow: 0 2px 0 rgba(201, 68, 68, 0.72);
-  cursor: pointer;
+  cursor: default;
   -webkit-appearance: none;
   appearance: none;
   font-family: Arial, "Microsoft YaHei UI";
@@ -2070,7 +2058,7 @@ button {
   padding: 0 7px;
   overflow: hidden;
   border-top: 1px solid rgba(159, 146, 125, 0.46);
-  border-radius: 0 0 14px 14px;
+  border-radius: 0 0 8px 8px;
   color: var(--ink);
   background: rgba(255, 253, 245, 0.68);
   box-shadow: 0 -4px 10px rgba(79, 63, 43, 0.13);
@@ -2154,7 +2142,7 @@ button {
   border-radius: 0;
   color: var(--ink);
   background: transparent;
-  cursor: pointer;
+  cursor: default;
   font-size: 10px;
   font-weight: 700;
   flex-wrap: nowrap;
@@ -2184,7 +2172,7 @@ button {
   border-radius: 50%;
   background: rgb(247, 243, 223);
   box-shadow: inset 0 1px 2px rgba(114, 93, 66, 0.12);
-  cursor: pointer;
+  cursor: default;
   transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
 }
 
@@ -2234,7 +2222,7 @@ button {
 .precision-label {
   min-width: auto;
   flex: 0 0 auto;
-  cursor: pointer;
+  cursor: default;
   white-space: nowrap;
 }
 
@@ -2256,7 +2244,7 @@ button {
   padding: 3px 8px 1px;
   overflow: hidden;
   border: 2px solid #cdbfa6;
-  border-radius: 17px;
+  border-radius: 8px;
   background: rgba(255, 253, 245, 0.96);
   box-shadow: inset 0 2px 0 rgba(117, 91, 55, 0.05);
 }
@@ -2394,10 +2382,10 @@ button {
   margin: 0;
   padding: 2px 7px 2px 5px;
   border: 1px solid #cdbfa6;
-  border-radius: 10px;
+  border-radius: 8px;
   color: #806f57;
   background: rgba(255, 253, 245, 0.96);
-  cursor: pointer;
+  cursor: default;
   font-size: 9px;
   font-weight: 800;
   user-select: none;
@@ -2415,10 +2403,10 @@ button {
   margin: 0;
   padding: 2px 7px 2px 5px;
   border: 1px solid #9dbbad;
-  border-radius: 10px;
+  border-radius: 8px;
   color: #376b5d;
   background: rgba(239, 250, 244, 0.96);
-  cursor: pointer;
+  cursor: default;
   font-size: 9px;
   font-weight: 800;
   user-select: none;
@@ -2444,7 +2432,7 @@ button {
   margin-right: 5px;
   padding: 2px;
   border: 1px solid #b9aa91;
-  border-radius: 9px;
+  border-radius: 8px;
   background: #e8dfcd;
   box-sizing: border-box;
   transition: background 120ms ease, border-color 120ms ease;
@@ -2554,11 +2542,11 @@ button {
   margin: 0 4px 0 0;
   padding: 2px 6px 2px 3px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 8px;
   color: var(--ink);
   background: rgba(255, 255, 255, 0.48);
   box-shadow: none;
-  cursor: pointer;
+  cursor: default;
   font-size: 10px;
   font-weight: 700;
   flex: 0 0 auto;
@@ -2578,7 +2566,7 @@ button {
   margin-right: 5px;
   flex: 0 0 30px;
   border: 1px solid rgba(105, 82, 43, 0.35);
-  border-radius: 7px;
+  border-radius: 8px;
   background: #fff7d0;
   object-fit: cover;
   transition: none;
@@ -2663,11 +2651,11 @@ button {
   min-height: 32px;
   padding: 5px 11px 5px 13px;
   border: 2px solid #c4b89e;
-  border-radius: 16px;
+  border-radius: 8px;
   color: var(--ink);
   background: #fffdf5;
   box-shadow: 0 3px 0 #d4c9b4;
-  cursor: pointer;
+  cursor: default;
   text-align: left;
 }
 
@@ -2734,7 +2722,7 @@ button {
   padding: 8px;
   flex-direction: column;
   border: 2px solid #dfbd51;
-  border-radius: 21px;
+  border-radius: 8px;
   background: #ffeea0;
   box-shadow: 0 4px 0 rgba(174, 130, 43, 0.25);
 }
@@ -2748,29 +2736,18 @@ button {
   margin: 0 0 3px;
   padding: 6px 12px;
   border: 0;
-  border-radius: 15px;
+  border-radius: 8px;
   color: var(--ink);
   background: transparent;
   box-shadow: none;
-  cursor: pointer;
+  cursor: default;
   font-size: 10px;
   font-weight: 600;
   line-height: 1.3;
   text-align: left;
+  user-select: none;
 }
 
-.island-select-option::before {
-  position: absolute;
-  top: 4px;
-  left: -12px;
-  width: 24px;
-  height: 24px;
-  content: "";
-  opacity: 0;
-  pointer-events: none;
-  background: url("assets/animal-island-ui/images/select-cursor.png") center / contain no-repeat;
-  transition: left 140ms ease, opacity 140ms ease;
-}
 
 .island-select-option:last-child {
   margin-bottom: 0;
@@ -2797,29 +2774,17 @@ button {
   flex: 0 0 100%;
 }
 
-.island-select-option:hover:not(:disabled),
-.island-select-option:focus:not(:disabled) {
+.island-select-option:focus:not([aria-disabled="true"]) {
   color: var(--ink-strong);
-  background: rgba(255, 255, 255, 0.55);
-  opacity: 1;
+  background: #fff7d4;
 }
 
-.island-select-option:hover:not(:disabled)::before,
-.island-select-option:focus:not(:disabled)::before {
-  left: -5px;
-  opacity: 1;
-}
 
 .island-select-option.is-selected {
   color: #60491f;
   background: #ffcf27;
   box-shadow: inset 0 -2px 0 rgba(161, 111, 18, 0.14);
   font-weight: 900;
-}
-
-.island-select-option:disabled {
-  cursor: default;
-  opacity: 0.4;
 }
 
 .island-select-control.is-disabled .island-select-trigger {
@@ -3040,7 +3005,7 @@ button {
   padding: 6px 12px;
   justify-content: center;
   border: 2px solid #e8dcc8;
-  border-radius: 12px;
+  border-radius: 8px;
   background: #ffffff;
   box-shadow: none;
 }
@@ -3100,7 +3065,7 @@ button {
   padding: 3px 12px;
   flex: 0 1 118px;
   border-width: 2px;
-  border-radius: 17px 19px 16px 20px;
+  border-radius: 8px 8px 8px 8px;
   font-size: 10px;
   letter-spacing: 0.02em;
   box-shadow: 0 3px 0 rgba(117, 93, 65, 0.28), 0 5px 10px rgba(79, 95, 67, 0.1);
@@ -3207,7 +3172,7 @@ button {
   margin: 0 10px;
   overflow: hidden;
   border: 2px solid #a7c99e;
-  border-radius: 17px;
+  border-radius: 8px;
   background: linear-gradient(145deg, rgba(255, 253, 245, 0.96), rgba(231, 244, 223, 0.9));
 }
 
@@ -3277,7 +3242,7 @@ button {
   color: #ffffff;
   background: rgba(41, 54, 46, 0.78);
   box-shadow: 0 2px 8px rgba(12, 18, 14, 0.28);
-  cursor: pointer;
+  cursor: default;
   font-size: 10px;
   font-weight: 900;
   text-align: center;
@@ -3298,7 +3263,7 @@ button {
   color: #ffffff;
   background: rgba(41, 54, 46, 0.78);
   box-shadow: 0 2px 8px rgba(12, 18, 14, 0.28);
-  cursor: pointer;
+  cursor: default;
   font-size: 10px;
   font-weight: 900;
   text-align: center;
@@ -3319,7 +3284,7 @@ button {
   color: #ffffff;
   background: rgba(41, 54, 46, 0.78);
   box-shadow: 0 2px 8px rgba(12, 18, 14, 0.28);
-  cursor: pointer;
+  cursor: default;
   font-size: 10px;
   font-weight: 900;
   text-align: center;
@@ -3364,7 +3329,7 @@ button {
   overflow: auto;
   flex: 1 1 auto;
   border: 2px solid rgba(255, 253, 245, 0.72);
-  border-radius: 16px;
+  border-radius: 8px;
   background: rgba(29, 36, 31, 0.92);
   cursor: grab;
   outline: 0;
@@ -3423,7 +3388,7 @@ body.is-task-drawer-open .app-shell {
   overflow-y: auto;
   flex-direction: column;
   border-left: 3px solid #70aa95;
-  border-radius: 20px 0 0 20px;
+  border-radius: 8px 0 0 8px;
   color: var(--ink);
   background: linear-gradient(145deg, #f4fff9 0%, #e9faf5 55%, #fff8df 100%);
   box-shadow: -6px 0 0 rgba(59, 102, 75, 0.2), -12px 0 24px rgba(38, 58, 43, 0.18);
@@ -3465,7 +3430,7 @@ body.is-task-drawer-open .app-shell {
   color: #ffffff;
   background: #e96f72;
   box-shadow: 0 2px 0 rgba(177, 75, 84, 0.4);
-  cursor: pointer;
+  cursor: default;
   font-size: 13px;
   font-weight: 900;
   line-height: 18px;
@@ -3479,7 +3444,7 @@ body.is-task-drawer-open .app-shell {
   margin-bottom: 9px;
   overflow: hidden;
   border: 2px solid #79bba8;
-  border-radius: 16px;
+  border-radius: 8px;
   background: rgba(255, 253, 243, 0.84);
 }
 
@@ -3501,7 +3466,7 @@ body.is-task-drawer-open .app-shell {
   margin: 0 6px 4px 0;
   padding: 4px 7px;
   border: 1px solid #a7c99e;
-  border-radius: 10px;
+  border-radius: 8px;
   color: #537255;
   background: rgba(255, 253, 245, 0.78);
   font-size: 9px;
@@ -3512,7 +3477,7 @@ body.is-task-drawer-open .app-shell {
   margin-bottom: 10px;
   padding: 9px;
   border: 2px solid #cdbfa6;
-  border-radius: 14px;
+  border-radius: 8px;
   background: rgba(255, 253, 245, 0.88);
 }
 
@@ -3563,7 +3528,7 @@ body.is-task-drawer-open .app-shell {
   margin-bottom: 7px;
   padding: 7px 9px;
   border: 1px solid #b2cba8;
-  border-radius: 14px;
+  border-radius: 8px;
   background: rgba(255, 253, 245, 0.92);
 }
 
@@ -3598,13 +3563,13 @@ body.is-task-drawer-open .app-shell {
   height: 6px;
   margin-top: 6px;
   overflow: hidden;
-  border-radius: 5px;
+  border-radius: 8px;
   background: #e5ddc9;
 }
 
 .generation-job-progress-fill {
   height: 100%;
-  border-radius: 5px;
+  border-radius: 8px;
   background:
     linear-gradient(
       90deg,
@@ -3637,11 +3602,11 @@ body.is-task-drawer-open .app-shell {
   margin-left: 0;
   padding: 0 5px;
   border: 1px solid #70aa95;
-  border-radius: 10px;
+  border-radius: 8px;
   color: #4f806e;
   background: #e5f7ed;
   box-shadow: 0 1px 0 rgba(79, 128, 110, 0.24);
-  cursor: pointer;
+  cursor: default;
   font-size: 9px;
   font-weight: 900;
   line-height: 18px;
@@ -3667,7 +3632,7 @@ body.is-task-drawer-open .app-shell {
   min-width: 24px;
   margin-left: 3px;
   padding: 1px 4px;
-  border-radius: 10px;
+  border-radius: 8px;
   color: #567951;
   background: #dcefd6;
   font-size: 8px;
@@ -3689,7 +3654,7 @@ body.is-task-drawer-open .app-shell {
   padding: 2px 4px;
   overflow: hidden;
   border: 1px solid rgba(112, 170, 149, 0.58);
-  border-radius: 10px;
+  border-radius: 8px;
   color: #4f806e;
   background: rgba(229, 247, 237, 0.82);
   font-size: 8px;
@@ -3744,9 +3709,9 @@ body.is-task-drawer-open .app-shell {
   padding: 0;
   overflow: hidden;
   border: 2px solid #bcb094;
-  border-radius: 16px;
+  border-radius: 8px;
   background: #f5ecd7;
-  cursor: pointer;
+  cursor: default;
 }
 
 .result-history-item.is-running {
@@ -3853,12 +3818,12 @@ body.is-task-drawer-open .app-shell {
   overflow: hidden;
   transform: translateX(-50%);
   border: 1px solid rgba(188, 176, 148, 0.52);
-  border-radius: 6px;
+  border-radius: 8px;
   color: #456652;
   background: rgba(255, 253, 245, 0.58);
   box-sizing: border-box;
   box-shadow: none;
-  cursor: pointer;
+  cursor: default;
   font-size: 8px;
   font-weight: 900;
   letter-spacing: 0;
@@ -3897,7 +3862,7 @@ body.is-task-drawer-open .app-shell {
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 14px;
+  border-radius: 8px;
   object-fit: cover;
   user-select: none;
   -webkit-user-drag: none;
@@ -3911,7 +3876,7 @@ body.is-task-drawer-open .app-shell {
   height: auto;
   padding: 0;
   border: 0;
-  border-radius: 8px 10px 7px 11px;
+  border-radius: 8px 8px 8px 8px;
   color: #6c5127;
   background: transparent;
   font-size: 8px;
@@ -3936,7 +3901,7 @@ body.is-task-drawer-open .app-shell {
   border-radius: 50%;
   color: #ffffff;
   background: rgba(232, 99, 105, 0.94);
-  cursor: pointer;
+  cursor: default;
   font-size: 11px;
   font-weight: 900;
   line-height: 15px;
@@ -4044,7 +4009,7 @@ body.is-task-drawer-open .app-shell {
   margin: 0 0 7px;
   padding: 3px;
   border: 2px solid rgba(112, 170, 149, 0.6);
-  border-radius: 12px;
+  border-radius: 8px;
   background: rgba(222, 242, 232, 0.76);
 }
 
@@ -4055,11 +4020,11 @@ body.is-task-drawer-open .app-shell {
   padding: 3px 5px;
   flex: 1 1 0;
   border: 0;
-  border-radius: 9px;
+  border-radius: 8px;
   color: #806f57;
   background: transparent;
   box-shadow: none;
-  cursor: pointer;
+  cursor: default;
   font-size: 8px;
   font-weight: 900;
   line-height: 1.15;
@@ -4116,7 +4081,7 @@ body.is-task-drawer-open .app-shell {
   justify-content: center;
   flex: 0 0 31px;
   border: 2px solid #ffffff;
-  border-radius: 10px;
+  border-radius: 8px;
   color: #ffffff;
   background: #35b6a5;
   box-shadow: 0 2px 0 rgba(17, 117, 104, 0.26);
@@ -4166,7 +4131,7 @@ body.is-task-drawer-open .app-shell {
   justify-content: center;
   overflow: hidden;
   border: 1px dashed #83ae9c;
-  border-radius: 7px;
+  border-radius: 8px;
   background: #f7f4e9;
 }
 
@@ -4183,7 +4148,7 @@ body.is-task-drawer-open .app-shell {
   left: 4px;
   z-index: 2;
   padding: 2px 3px;
-  border-radius: 5px;
+  border-radius: 8px;
   color: #ffffff;
   background: rgba(52, 83, 69, 0.72);
   font-size: 7px;
@@ -4231,11 +4196,11 @@ body.is-task-drawer-open .app-shell {
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 7px;
+  border-radius: 8px;
   color: #806f57;
   background: transparent;
   box-shadow: none;
-  cursor: pointer;
+  cursor: default;
   font-size: 9px;
   font-weight: 900;
   overflow: hidden;
@@ -4459,7 +4424,7 @@ body.is-task-drawer-open .app-shell {
   padding: 3px 4px;
   overflow: hidden;
   border: 1px solid rgba(112, 170, 149, 0.48);
-  border-radius: 7px;
+  border-radius: 8px;
   color: #6f6657;
   background: #fffdf5;
   box-shadow: none;
@@ -4500,13 +4465,13 @@ body.is-task-drawer-open .app-shell {
   width: 100%;
   min-width: 0;
   max-width: 100%;
-  border-radius: 7px;
+  border-radius: 8px;
 }
 
 .product-field-shell {
   width: 100%;
   min-width: 0;
-  border-radius: 7px;
+  border-radius: 8px;
 }
 
 .product-textarea-shell {
@@ -4514,7 +4479,7 @@ body.is-task-drawer-open .app-shell {
   min-width: 0;
   height: 48px;
   min-height: 48px;
-  border-radius: 7px;
+  border-radius: 8px;
 }
 
 .product-form-textarea {
@@ -4547,7 +4512,7 @@ body.is-task-drawer-open .app-shell {
   gap: 6px;
   padding: 3px 7px;
   border: 1px solid rgba(112, 170, 149, 0.48);
-  border-radius: 7px;
+  border-radius: 8px;
   color: #746953;
   background: #fffdf5;
   box-shadow: none;
@@ -4574,7 +4539,7 @@ body.is-task-drawer-open .app-shell {
   display: block;
   width: 10px;
   height: 10px;
-  border-radius: 5px;
+  border-radius: 8px;
   background: #fffdf5;
   box-shadow: 0 1px 2px rgba(74, 58, 35, 0.2);
 }
@@ -4662,7 +4627,7 @@ body.is-task-drawer-open .app-shell {
   min-width: 0;
   padding: 7px;
   border: 1px solid rgba(112, 170, 149, 0.4);
-  border-radius: 9px;
+  border-radius: 8px;
   background: rgba(255, 253, 245, 0.8);
 }
 
@@ -4905,7 +4870,7 @@ select:focus-visible {
   position: static;
   min-width: auto;
   padding: 1px 4px;
-  border-radius: 5px;
+  border-radius: 8px;
   color: #ffffff;
   background: #c96578;
   font-size: 7px;
@@ -4932,7 +4897,7 @@ select:focus-visible {
   justify-content: center;
   overflow: hidden;
   border: 1px dashed #83ae9c;
-  border-radius: 7px;
+  border-radius: 8px;
   background: #f6f7f2;
 }
 
@@ -4970,7 +4935,7 @@ select:focus-visible {
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 9px;
+  border-radius: 8px;
   color: #ffffff;
   background: rgba(55, 64, 68, 0.86);
   box-shadow: none;
@@ -5083,7 +5048,7 @@ select:focus-visible {
   justify-content: center;
   padding: 0;
   border: 2px dashed rgba(79, 142, 117, 0.52);
-  border-radius: 10px;
+  border-radius: 8px;
   color: #7fae9b;
   background: transparent;
   pointer-events: none;
@@ -5105,7 +5070,7 @@ select:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  border-radius: 6px;
+  border-radius: 8px;
   background: #f7f5ed;
   pointer-events: none;
 }
@@ -5226,7 +5191,7 @@ select:focus-visible {
   height: 27px;
   margin: 0 0 4px;
   overflow: hidden;
-  border-radius: 7px;
+  border-radius: 8px;
   z-index: 20;
   display: flex;
   align-items: flex-start;
@@ -5245,7 +5210,7 @@ select:focus-visible {
   padding: 1px 27px 1px 6px;
   overflow: hidden;
   border: 0;
-  border-radius: 15px;
+  border-radius: 8px;
   color: var(--ink);
   background: rgba(234, 250, 247, 0.96);
   box-shadow: none;
@@ -5329,13 +5294,13 @@ select:focus-visible {
   max-height: 18px;
   padding: 0;
   border: 0;
-  border-radius: 10px;
+  border-radius: 8px;
   z-index: 2;
   overflow: visible;
   color: #6f5d47 !important;
   background: transparent;
   box-shadow: none;
-  cursor: pointer;
+  cursor: default;
   font-family: Arial, sans-serif;
   font-size: 13px;
   font-weight: 700;
@@ -5415,7 +5380,7 @@ select:focus-visible {
   max-width: 350px;
   padding: 20px;
   border: 3px solid #d0c1a4;
-  border-radius: 28px 34px 26px 36px;
+  border-radius: 8px 8px 8px 8px;
   color: var(--ink);
   background: linear-gradient(145deg, #fffdf5 0%, #f5edd8 100%);
   box-shadow: 0 8px 0 rgba(78, 93, 71, 0.35), 0 18px 36px rgba(42, 51, 41, 0.24);
@@ -5572,7 +5537,7 @@ input,
 select,
 textarea,
 [role="button"] {
-  border-radius: 6px !important;
+  border-radius: 8px !important;
 }
 
 .plugin-identity,
@@ -5605,7 +5570,7 @@ textarea,
 }
 
 .status-bar {
-  border-radius: 7px !important;
+  border-radius: 8px !important;
 }
 
 .task-drawer {
@@ -5726,7 +5691,7 @@ textarea,
 .result-history-stats span,
 .result-history-item img,
 .result-history-item .history-number {
-  border-radius: 6px !important;
+  border-radius: 8px !important;
 }
 
 /* Functional indicators remain circular. */
@@ -6388,7 +6353,7 @@ body.is-outfit-workspace-active {
   margin-right: 6px !important;
   overflow: visible !important;
   border: 2px solid #c7aa52 !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   background: #fffdf5 !important;
   box-shadow: 0 3px 0 #d5b45e !important;
 }
@@ -6403,7 +6368,7 @@ body.is-outfit-workspace-active {
   flex: 0 0 78px !important;
   border: 0 !important;
   border-right: 0 !important;
-  border-radius: 4px 0 0 4px !important;
+  border-radius: 8px 0 0 8px !important;
   box-shadow: none !important;
 }
 
@@ -6536,7 +6501,7 @@ body.is-outfit-workspace-active {
   margin: 0 0 4px !important;
   overflow: hidden !important;
   border: 1px solid rgba(125, 101, 69, 0.36) !important;
-  border-radius: 17px !important;
+  border-radius: 8px !important;
   background: linear-gradient(135deg, #fffdf3 0%, #f5eed7 100%) !important;
   box-shadow: 0 3px 0 rgba(97, 120, 81, 0.3), 0 5px 10px rgba(70, 97, 68, 0.1) !important;
   pointer-events: none !important;
@@ -6546,7 +6511,7 @@ body.is-outfit-workspace-active {
   width: 100% !important;
   margin: 0 !important;
   padding: 3px 27px 3px 6px !important;
-  border-radius: 17px !important;
+  border-radius: 8px !important;
   background: transparent !important;
   box-shadow: none !important;
 }
@@ -6685,7 +6650,7 @@ body.is-outfit-workspace-active {
   padding: 1px 3px !important;
   transform: translateX(-50%) !important;
   border: 1px solid rgba(188, 176, 148, 0.52) !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   color: #456652 !important;
   background: rgba(255, 253, 245, 0.72) !important;
   font-size: 7px !important;
@@ -6732,7 +6697,7 @@ body.is-outfit-workspace-active {
 .plugin-identity .workspace-tabs.is-outfit-active > .workspace-tab-shell:nth-child(2),
 .plugin-identity .workspace-tabs.is-arena-active > .workspace-tab-shell:nth-child(3),
 .plugin-identity .workspace-tabs.is-settings-active > .workspace-tab-shell:last-child {
-  border-radius: 7px !important;
+  border-radius: 8px !important;
 }
 
 .plugin-identity .workspace-tab-shell.is-active > .workspace-shell-label-editor,
@@ -6762,14 +6727,14 @@ body.is-outfit-workspace-active {
   max-height: 26px !important;
   margin: 0 !important;
   border: 0 !important;
-  border-radius: 0 4px 4px 0 !important;
+  border-radius: 0 8px 8px 0 !important;
   box-shadow: none !important;
   background: #fffdf5 !important;
 }
 
 #editorWorkspace > .prompt-card > .prompt-actions-row > .precision-row {
   border: 1px solid #cdbfa6 !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   color: #806f57 !important;
   background: rgba(255, 253, 245, 0.96) !important;
   box-shadow: none !important;
@@ -7030,6 +6995,10 @@ body.is-outfit-workspace-active {
   padding: 2px 2px 4px !important;
 }
 
+.app-shell > #resultPanel .result-history {
+  padding-bottom: 2px !important;
+}
+
 /* Final border weight: all visible UI frames use a consistent 2px line. */
 #editorWorkspace .workflow-card,
 #editorWorkspace .reference-strip,
@@ -7071,7 +7040,7 @@ body.is-outfit-workspace-active {
   max-height: 26px !important;
   margin: 2px 0 2px 2px !important;
   flex: 0 0 60px !important;
-  border-radius: 6px 0 0 6px !important;
+  border-radius: 8px 0 0 8px !important;
 }
 
 /* Final reference-area override: keep the six-slot square strip visible after
@@ -7182,7 +7151,7 @@ body.is-outfit-workspace-active {
   max-height: none !important;
   padding: 0 !important;
   border: 0 !important;
-  border-radius: 10px !important;
+  border-radius: 8px !important;
   box-shadow: none !important;
 }
 
@@ -7197,7 +7166,7 @@ body.is-outfit-workspace-active {
   display: block !important;
   box-sizing: border-box !important;
   border: 1px solid #70aa95 !important;
-  border-radius: 10px !important;
+  border-radius: 8px !important;
   content: "" !important;
   pointer-events: none !important;
 }
@@ -7207,11 +7176,11 @@ body.is-outfit-workspace-active {
 #editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap,
 #editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap > #referenceAdd,
 #editorWorkspace > .source-card > .reference-strip > #referenceList > .reference-thumb > .reference-thumb-image {
-  border-radius: 10px !important;
+  border-radius: 8px !important;
 }
 
 #editorWorkspace > .source-card > .reference-strip > #referenceList > .reference-thumb > .reference-caption {
-  border-radius: 0 0 10px 10px !important;
+  border-radius: 0 0 8px 8px !important;
 }
 
 
@@ -7384,7 +7353,7 @@ body.is-outfit-workspace-active {
   min-height: 30px !important;
   flex: 0 0 50px !important;
   border-color: #b9d8ce !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   color: #376b5d !important;
   background: #effaf4 !important;
   font-weight: 900 !important;
@@ -7561,10 +7530,10 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   flex: 0 0 28px;
   padding: 0;
   border: 1px solid #c4dcd2;
-  border-radius: 6px;
+  border-radius: 8px;
   color: #567166;
   background: #ffffff;
-  cursor: pointer;
+  cursor: default;
   font-size: 12px;
   font-weight: 900;
 }
@@ -7583,7 +7552,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   height: 30px;
   box-sizing: border-box;
   border: 1px solid #b9d8ce;
-  border-radius: 6px;
+  border-radius: 8px;
   color: #315f53;
   background: #ffffff;
   font: inherit;
@@ -7624,10 +7593,10 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   padding: 7px;
   overflow: hidden;
   border: 1px solid #c9e2d8;
-  border-radius: 6px;
+  border-radius: 8px;
   color: #315f53;
   background: #ffffff;
-  cursor: pointer;
+  cursor: default;
   font: inherit;
   text-align: left;
 }
@@ -7639,7 +7608,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   height: 78px;
   flex: 0 0 112px;
   border: 1px solid #d8e8e1;
-  border-radius: 5px;
+  border-radius: 8px;
   background: #eef5f1;
   object-fit: cover;
 }
@@ -7740,7 +7709,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   min-width: 52px;
   padding: 0 7px;
   border: 1px solid #b9d8ce;
-  border-radius: 5px;
+  border-radius: 8px;
   color: #376b5d;
   background: #ffffff;
   font-size: 10px;
@@ -7788,10 +7757,10 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   width: 30px;
   height: 30px;
   border: 1px solid #c4dcd2;
-  border-radius: 6px;
+  border-radius: 8px;
   color: #567166;
   background: rgba(255, 255, 255, 0.92);
-  cursor: pointer;
+  cursor: default;
   font-size: 18px;
   line-height: 26px;
 }
@@ -7854,7 +7823,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   padding: 10px;
   overflow: auto;
   border: 1px solid #dbeae3;
-  border-radius: 6px;
+  border-radius: 8px;
   color: #315f53;
   background: #ffffff;
   font: inherit;
@@ -7907,7 +7876,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   padding: 0 !important;
   flex: 0 0 24px !important;
   border: 0 !important;
-  border-radius: 7px !important;
+  border-radius: 8px !important;
   background: transparent !important;
   box-shadow: none !important;
   transform: none !important;
@@ -7925,7 +7894,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   max-width: 78px !important;
   flex-basis: 78px !important;
   border: 1px solid #d7ae45 !important;
-  border-radius: 7px !important;
+  border-radius: 8px !important;
   background: var(--yellow) !important;
   box-shadow: inset 0 -3px 0 rgba(185, 137, 36, 0.16) !important;
 }
@@ -7943,7 +7912,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   max-height: 24px !important;
   padding: 3px !important;
   border: 1px solid #d7ae45 !important;
-  border-radius: 7px !important;
+  border-radius: 8px !important;
   background: var(--yellow) !important;
   box-shadow: inset 0 -3px 0 rgba(185, 137, 36, 0.16) !important;
   box-sizing: border-box !important;
@@ -8181,11 +8150,11 @@ body {
 /* The real add tile handles the click; keep only its count, without a plus. */
 #editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap {
   z-index: 40 !important;
-  cursor: pointer !important;
+  cursor: default !important;
 }
 
 #editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap > #referenceAdd {
-  cursor: pointer !important;
+  cursor: default !important;
   pointer-events: auto !important;
 }
 
@@ -8241,7 +8210,7 @@ body {
   border: 1px solid #70aa95 !important;
   border-radius: 8px !important;
   background: #effaf4 !important;
-  cursor: pointer !important;
+  cursor: default !important;
 }
 
 #editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap > #referenceAdd > #referenceCount {
@@ -8660,7 +8629,7 @@ body {
    green frame, while keeping the reference controls above the preview. */
 #editorWorkspace > .source-card > .reference-strip > #referenceList > .reference-thumb {
   border: 1px solid #70aa95 !important;
-  border-radius: 10px !important;
+  border-radius: 8px !important;
   background: #f5ecd7 !important;
 }
 
@@ -8899,7 +8868,7 @@ body {
   display: block !important;
   box-sizing: border-box !important;
   border: 1px solid #70aa95 !important;
-  border-radius: 10px !important;
+  border-radius: 8px !important;
   content: "" !important;
   pointer-events: none !important;
 }
@@ -8969,11 +8938,11 @@ body {
 #editorWorkspace > .source-card > .reference-strip > #referenceList > .reference-thumb > .reference-thumb-image,
 #editorWorkspace > .source-card > .reference-strip > #referenceList > .reference-thumb::after,
 #editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap::after {
-  border-radius: 10px !important;
+  border-radius: 8px !important;
 }
 
 #editorWorkspace > .source-card > .reference-strip > #referenceList > .reference-thumb > .reference-caption {
-  border-radius: 0 0 10px 10px !important;
+  border-radius: 0 0 8px 8px !important;
 }
 
 /* Keep the second reference row optically aligned with the expanded frame. */
@@ -9029,7 +8998,7 @@ body {
   box-sizing: border-box !important;
   overflow: hidden !important;
   border: 1px solid #70aa95 !important;
-  border-radius: 10px !important;
+  border-radius: 8px !important;
   background: #eef7f1 !important;
 }
 
@@ -9061,14 +9030,14 @@ body {
   padding: 0 4px !important;
   box-sizing: border-box !important;
   border: 1px solid #70aa95 !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   background: #ffffff !important;
   color: #36564a !important;
   font-size: 12px !important;
   font-weight: 400 !important;
   line-height: 22px !important;
   text-align: center !important;
-  cursor: pointer !important;
+  cursor: default !important;
 }
 
 #editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap .reference-quick-button:nth-child(1) {
@@ -9129,7 +9098,7 @@ body {
   right: 3px !important;
   width: auto !important;
   padding: 0 1px !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   font-size: 10px !important;
   line-height: 22px !important;
 }
@@ -9167,7 +9136,7 @@ body {
   max-height: 105px !important;
   margin: 0 4px 4px 0 !important;
   border: 0 !important;
-  border-radius: 10px !important;
+  border-radius: 8px !important;
   background: transparent !important;
   overflow: visible !important;
 }
@@ -9178,7 +9147,7 @@ body {
   display: block !important;
   padding: 0 !important;
   border: 0 !important;
-  border-radius: 10px !important;
+  border-radius: 8px !important;
   background: #eef7f1 !important;
 }
 
@@ -9261,7 +9230,7 @@ body {
   padding: 0 4px !important;
   box-sizing: border-box !important;
   border: 1px solid #70aa95 !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   background: #fff !important;
   color: #36564a !important;
   font-size: 12px !important;
@@ -9579,7 +9548,7 @@ body {
   margin-right: 1px !important;
   margin-bottom: 0 !important;
   box-sizing: border-box !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
 }
 
 #editorWorkspace > .source-card > .reference-strip > #referenceList > .reference-thumb > .reference-thumb-image,
@@ -9591,7 +9560,7 @@ body {
   min-height: 92px !important;
   max-height: 92px !important;
   box-sizing: border-box !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
 }
 
 #editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceEmptyHint {
@@ -9605,7 +9574,7 @@ body {
 #editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap,
 #editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap > #referenceAdd {
   pointer-events: auto !important;
-  cursor: pointer !important;
+  cursor: default !important;
 }
 
 #editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap {
@@ -9637,7 +9606,7 @@ body {
   margin: 0 1px 0 0 !important;
   box-sizing: border-box !important;
   border: 0 !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   background: transparent !important;
   overflow: hidden !important;
   visibility: visible !important;
@@ -9656,10 +9625,10 @@ body {
   max-height: 92px !important;
   box-sizing: border-box !important;
   border: 1px solid #70aa95 !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   background: #effaf4 !important;
   pointer-events: auto !important;
-  cursor: pointer !important;
+  cursor: default !important;
 }
 
 /* Settings controls use the same compact visual language as the editor
@@ -9696,7 +9665,7 @@ body {
   padding: 0 10px !important;
   box-sizing: border-box !important;
   border: 0 !important;
-  border-radius: 7px !important;
+  border-radius: 8px !important;
   color: #725d42 !important;
   background: #fffdf5 !important;
   box-shadow: none !important;
@@ -9783,7 +9752,7 @@ body {
   flex: 1 1 0 !important;
   box-sizing: border-box !important;
   border-width: 1px !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   box-shadow: none !important;
   font-size: 10px !important;
   font-weight: 900 !important;
@@ -9885,7 +9854,7 @@ body {
   max-height: 30px !important;
   padding: 0 8px !important;
   border: 1px solid #70aa95 !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   color: #376b5d !important;
   background: #ffffff !important;
   font-size: 11px !important;
@@ -9926,7 +9895,7 @@ body {
   padding: 0 10px !important;
   box-sizing: border-box !important;
   border: 1px solid #70aa95 !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   color: #315f53 !important;
   background: #ffffff !important;
   font-size: 11px !important;
@@ -9982,7 +9951,7 @@ body {
   padding: 0 24px 0 9px !important;
   box-sizing: border-box !important;
   border: 1px solid #70aa95 !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   color: #315f53 !important;
   background: #ffffff !important;
   font-size: 11px !important;
@@ -10027,7 +9996,7 @@ body {
 
 #styleLibraryWorkspace .style-library-list::-webkit-scrollbar-thumb {
   border: 2px solid #fffdf5 !important;
-  border-radius: 4px !important;
+  border-radius: 8px !important;
   background: #9bc9b6 !important;
 }
 
@@ -10047,7 +10016,7 @@ body {
   box-sizing: border-box !important;
   overflow: hidden !important;
   border: 1px solid #70aa95 !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   color: #315f53 !important;
   background: #ffffff !important;
 }
@@ -10076,7 +10045,7 @@ body {
   flex: 0 0 100px !important;
   box-sizing: border-box !important;
   border: 1px solid #c9e2d8 !important;
-  border-radius: 4px !important;
+  border-radius: 8px !important;
   background: #eef5f1 !important;
   object-fit: cover !important;
 }
@@ -10189,7 +10158,7 @@ body {
   max-height: 26px !important;
   padding: 0 5px !important;
   border: 1px solid #70aa95 !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   color: #376b5d !important;
   background: #ffffff !important;
   font-size: 10px !important;
@@ -10295,7 +10264,7 @@ body {
    actual 68px slot contract. */
 #editorWorkspace > .source-card > .reference-strip > #referenceList > .reference-thumb,
 #editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap {
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   overflow: hidden !important;
 }
 
@@ -10303,11 +10272,11 @@ body {
 #editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap::after,
 #editorWorkspace > .source-card > .reference-strip > #referenceList > .reference-thumb > .reference-thumb-image,
 #editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap > #referenceAdd {
-  border-radius: 6px !important;
+  border-radius: 8px !important;
 }
 
 #editorWorkspace > .source-card > .reference-strip > #referenceList > .reference-thumb > .reference-caption {
-  border-radius: 0 0 6px 6px !important;
+  border-radius: 0 0 8px 8px !important;
 }
 
 #editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap.is-menu-open {
@@ -10373,7 +10342,7 @@ body {
   padding: 0 !important;
   aspect-ratio: auto !important;
   box-sizing: border-box !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   overflow: hidden !important;
   visibility: visible !important;
   opacity: 1 !important;
@@ -10392,7 +10361,7 @@ body {
   min-height: 92px !important;
   max-height: 92px !important;
   box-sizing: border-box !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
 }
 
 /* The count card is the real empty-state entry point; no fallback tile or
@@ -10415,7 +10384,7 @@ body {
   border: 0 !important;
   background: transparent !important;
   pointer-events: auto !important;
-  cursor: pointer !important;
+  cursor: default !important;
 }
 
 #editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap > #referenceAdd,
@@ -10423,7 +10392,7 @@ body {
   border: 1px solid #70aa95 !important;
   background: #effaf4 !important;
   pointer-events: auto !important;
-  cursor: pointer !important;
+  cursor: default !important;
 }
 
 /* Match the specificity of the legacy single-row height rules. Without this
@@ -10563,7 +10532,7 @@ body {
   height: 30px !important;
   padding: 0 8px 0 9px !important;
   border: 1px solid #70aa95 !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   color: #315f53 !important;
   background: #ffffff !important;
   box-shadow: none !important;
@@ -10580,7 +10549,7 @@ body {
   height: 16px !important;
   margin-left: 4px !important;
   flex-basis: 16px !important;
-  border-radius: 4px !important;
+  border-radius: 8px !important;
   color: #4f8e75 !important;
   background: transparent !important;
 }
@@ -10606,7 +10575,7 @@ body {
   padding: 4px !important;
   overflow-y: auto !important;
   border: 1px solid #70aa95 !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   background: #f7fcf9 !important;
   box-shadow: 0 3px 8px rgba(49, 95, 83, 0.18) !important;
 }
@@ -10615,10 +10584,14 @@ body {
   min-height: 26px !important;
   margin: 0 !important;
   padding: 4px 7px !important;
-  border-radius: 4px !important;
+  border-radius: 8px !important;
   color: #315f53 !important;
   font-size: 11px !important;
   font-weight: 600 !important;
+}
+
+#styleLibraryWorkspace .island-select-styleLibraryCategory .island-select-option:focus:not([aria-disabled="true"]):not(.is-selected) {
+  background: #fbfdfa;
 }
 
 #styleLibraryWorkspace .island-select-styleLibraryCategory .island-select-option.is-selected {
@@ -10663,7 +10636,7 @@ body {
   padding: 4px !important;
   overflow: visible !important;
   border: 1px solid #70aa95 !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   box-sizing: border-box !important;
   flex-direction: column !important;
 }
@@ -10676,7 +10649,7 @@ body {
   padding: 3px 7px !important;
   flex: 1 1 0 !important;
   align-items: center !important;
-  border-radius: 4px !important;
+  border-radius: 8px !important;
   font-size: 11px !important;
   line-height: 16px !important;
   white-space: nowrap !important;
@@ -10761,10 +10734,10 @@ body {
   min-height: 22px;
   padding: 0 4px;
   border: 1px solid #b9d8ce;
-  border-radius: 4px;
+  border-radius: 8px;
   color: #376b5d;
   background: #ffffff;
-  cursor: pointer;
+  cursor: default;
   font-size: 10px;
   font-weight: 800;
   line-height: 20px;
@@ -10871,7 +10844,7 @@ body {
   border-radius: 50% !important;
   color: #78664f !important;
   background: transparent !important;
-  cursor: pointer !important;
+  cursor: default !important;
   font-size: 10px !important;
   font-weight: 700 !important;
   line-height: 1 !important;
@@ -11063,7 +11036,7 @@ html {
   padding: 3px 2px !important;
   overflow: hidden !important;
   box-sizing: border-box !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
 }
 
 #editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap.is-menu-open > #referenceSourceMenu > button {
@@ -11074,7 +11047,7 @@ html {
   padding: 0 !important;
   align-items: center !important;
   justify-content: center !important;
-  border-radius: 4px !important;
+  border-radius: 8px !important;
   font-size: 7px !important;
   font-weight: 600 !important;
   line-height: 26px !important;
@@ -11093,7 +11066,7 @@ html {
   min-height: 19px !important;
   padding: 0 !important;
   border: 1px solid rgba(255, 255, 255, 0.8) !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   box-sizing: border-box !important;
   font-size: 11px !important;
   font-weight: 900 !important;
@@ -11382,7 +11355,7 @@ html {
   max-height: 24px !important;
   padding: 3px !important;
   border: 1px solid #d7ae45 !important;
-  border-radius: 7px !important;
+  border-radius: 8px !important;
   background: var(--yellow) !important;
   box-shadow: inset 0 -3px 0 rgba(185, 137, 36, 0.16) !important;
   box-sizing: border-box !important;
@@ -11434,7 +11407,7 @@ html {
   max-width: 84px !important;
   flex: 0 0 84px !important;
   border: 1px solid #d7ae45 !important;
-  border-radius: 7px !important;
+  border-radius: 8px !important;
   background: var(--yellow) !important;
   box-shadow: inset 0 -3px 0 rgba(185, 137, 36, 0.16) !important;
 }
@@ -11651,7 +11624,7 @@ html {
   justify-content: space-between !important;
   padding: 0 6px !important;
   border: 1px solid #cdbfa6 !important;
-  border-radius: 0 6px 6px 0 !important;
+  border-radius: 0 8px 8px 0 !important;
   color: #806f57 !important;
   background: #fffdf5 !important;
   box-shadow: none !important;
@@ -11722,7 +11695,7 @@ html {
   min-height: 28px !important;
   max-height: 28px !important;
   overflow: visible !important;
-  border-radius: 7px !important;
+  border-radius: 8px !important;
   box-sizing: border-box !important;
 }
 
@@ -11748,7 +11721,7 @@ html {
   align-items: center !important;
   border: 0 !important;
   border-left: 1px solid #d6c7a9 !important;
-  border-radius: 0 5px 5px 0 !important;
+  border-radius: 0 8px 8px 0 !important;
   color: #806f57 !important;
   background: #fffdf5 !important;
   box-shadow: none !important;
@@ -11771,7 +11744,7 @@ html {
   padding: 3px !important;
   overflow-y: auto !important;
   border: 1px solid #dfbd51 !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   background: #ffeea0 !important;
   box-shadow: 0 3px 7px rgba(174, 130, 43, 0.25) !important;
   box-sizing: border-box !important;
@@ -11783,7 +11756,7 @@ html {
   height: 24px !important;
   margin: 0 0 2px !important;
   padding: 3px 6px !important;
-  border-radius: 4px !important;
+  border-radius: 8px !important;
   color: #6f5a3b !important;
   background: transparent !important;
   font-size: 9px !important;
@@ -11822,7 +11795,7 @@ html {
   align-items: center !important;
   box-sizing: border-box !important;
   overflow: hidden !important;
-  border-radius: 7px !important;
+  border-radius: 8px !important;
 }
 
 #editorWorkspace > .prompt-card > .prompt-actions-row > .favorite-prompt-control {
@@ -11868,7 +11841,7 @@ html {
   align-items: center !important;
   gap: 6px !important;
   padding: 4px !important;
-  border-radius: 5px !important;
+  border-radius: 8px !important;
 }
 
 #styleLibraryWorkspace .style-library-thumb {
@@ -11879,7 +11852,7 @@ html {
   min-height: 58px !important;
   max-height: 58px !important;
   flex: 0 0 58px !important;
-  border-radius: 4px !important;
+  border-radius: 8px !important;
 }
 
 #styleLibraryWorkspace .style-library-content {
@@ -11934,7 +11907,7 @@ html {
   flex-direction: column !important;
   margin: 0 !important;
   overflow: hidden !important;
-  border-radius: 7px !important;
+  border-radius: 8px !important;
 }
 
 #styleLibraryDetailOverlay .style-library-detail-media {
@@ -11997,7 +11970,7 @@ html {
   height: 30px !important;
   min-height: 30px !important;
   margin: 0 !important;
-  border-radius: 5px !important;
+  border-radius: 8px !important;
 }
 
 #styleLibraryDetailOverlay .style-library-detail-close {
@@ -12005,7 +11978,7 @@ html {
   right: 7px !important;
   width: 28px !important;
   height: 28px !important;
-  border-radius: 5px !important;
+  border-radius: 8px !important;
   line-height: 24px !important;
 }
 
@@ -12188,7 +12161,7 @@ html {
 
 #styleLibraryWorkspace .style-library-page-button,
 #styleLibraryWorkspace .style-library-pagination > button {
-  cursor: pointer !important;
+  cursor: default !important;
   transition: background-color 100ms ease, color 100ms ease, transform 100ms ease !important;
 }
 
@@ -12255,7 +12228,7 @@ html {
   min-height: 28px !important;
   max-height: 28px !important;
   padding: 0 9px !important;
-  border-radius: 5px !important;
+  border-radius: 8px !important;
   color: #315f53 !important;
   -webkit-text-fill-color: #315f53 !important;
   background: #ffffff !important;
@@ -12287,7 +12260,7 @@ html {
 }
 
 #styleLibraryWorkspace .island-select-styleLibraryCategory .island-select-trigger {
-  border-radius: 5px !important;
+  border-radius: 8px !important;
 }
 
 /* Enlarge card content while keeping a precise 4px image-to-copy gap. */
@@ -12357,7 +12330,7 @@ html {
   box-sizing: border-box !important;
   overflow: hidden !important;
   border: 1px solid #70aa95 !important;
-  border-radius: 5px !important;
+  border-radius: 8px !important;
   background: #ffffff !important;
 }
 
@@ -12440,7 +12413,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   align-items: center !important;
   justify-content: center !important;
   border: 0 !important;
-  border-radius: 3px !important;
+  border-radius: 8px !important;
   color: #806f57 !important;
   background: #efe5ce !important;
   font-size: 10px !important;
@@ -12479,7 +12452,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   overflow-x: hidden !important;
   overflow-y: auto !important;
   border: 1px solid #dfbd51 !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   background: #ffeea0 !important;
   box-shadow: 0 3px 7px rgba(174, 130, 43, 0.25) !important;
   box-sizing: border-box !important;
@@ -12709,7 +12682,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
 
 #editorWorkspace > .prompt-card > .prompt-actions-row > .favorite-prompt-control {
   border: 1px solid #cdbfa6 !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   background: #fffdf5 !important;
   box-shadow: none !important;
 }
@@ -12717,12 +12690,12 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
 #editorWorkspace > .prompt-card > .prompt-actions-row > .favorite-prompt-control > #favoritePrompt {
   border: 0 !important;
   border-right: 1px solid #d6c7a9 !important;
-  border-radius: 5px 0 0 5px !important;
+  border-radius: 8px 0 0 8px !important;
 }
 
 #editorWorkspace > .prompt-card > .prompt-actions-row > .favorite-prompt-control .island-select-trigger {
   border: 0 !important;
-  border-radius: 0 5px 5px 0 !important;
+  border-radius: 0 8px 8px 0 !important;
 }
 
 #editorWorkspace > .output-card {
@@ -12750,7 +12723,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
 
 .app-shell > #resultPanel > .result-history > .result-history-item {
   transform: none !important;
-  margin-bottom: 4px !important;
+  margin-bottom: 2px !important;
 }
 
 /* Match the real Photoshop header: the notification occupies the left side
@@ -12766,21 +12739,24 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   z-index: 2000 !important;
   overflow: hidden !important;
 }
-/* Generated image cards use the blue frame only after being clicked. */
+/* Generated image cards show the blue frame on hover and keyboard focus only. */
 .app-shell > section#resultPanel.result-panel > #resultHistory.result-history > .result-history-item {
   border: 1px solid #9bcfc0 !important;
   outline: none !important;
   box-sizing: border-box !important;
 }
-.app-shell > section#resultPanel.result-panel > #resultHistory.result-history > .result-history-item.is-selected {
+.app-shell > section#resultPanel.result-panel > #resultHistory.result-history > .result-history-item:not(.is-placeholder):not(.is-running):hover,
+.app-shell > section#resultPanel.result-panel > #resultHistory.result-history > .result-history-item:not(.is-placeholder):not(.is-running):focus-visible {
   border-color: #409eff !important;
   box-shadow: 0 0 0 1px rgba(64, 158, 255, 0.25) !important;
 }
+
+
 .result-history-item .history-copy-prompt,
 .result-history-item .history-restore,
 .result-history-item .history-save {
   width: 22px !important; min-width: 22px !important; height: 18px !important; min-height: 18px !important;
-  padding: 0 !important; border: 1px solid rgba(188,176,148,.65) !important; border-radius: 6px !important;
+  padding: 0 !important; border: 1px solid rgba(188,176,148,.65) !important; border-radius: 8px !important;
   font-size: 12px !important; line-height: 16px !important; text-align: center !important;
 }
 .result-history-item .history-copy-prompt svg,
@@ -12808,6 +12784,45 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
 .result-history-item .history-copy-prompt { left: 8px !important; bottom: 4px !important; }
 .result-history-item .history-restore { left: 34px !important; bottom: 4px !important; }
 .result-history-item .history-save { position: absolute !important; right: 6px !important; bottom: 4px !important; z-index: 4 !important; color: #456652 !important; background: rgba(255,253,245,.78) !important; opacity: 0 !important; pointer-events: none !important; }
+
+/* Match the requested two-pixel spacing between result cards and pagination. */
+.app-shell > #resultPanel > #resultHistory.result-history > .result-history-item {
+  position: relative !important;
+  left: -1px !important;
+  top: -1px !important;
+  transform: none !important;
+  margin-right: 2px !important;
+  margin-bottom: 2px !important;
+}
+
+.app-shell > #resultPanel > #resultHistory.result-history > .result-history-item:nth-child(4n) {
+  margin-right: 0 !important;
+}
+
+.app-shell > #resultPanel > #resultHistory.result-history {
+  padding-bottom: 2px !important;
+}
+
+/* Keep two pixels between result cards, the card edge, and pagination. */
+.app-shell > #resultPanel > #resultHistory.result-history > .result-history-item {
+  margin-right: 2px !important;
+  margin-bottom: 2px !important;
+}
+
+.app-shell > #resultPanel > #resultHistory.result-history > .result-history-item:nth-child(4n) {
+  margin-right: 0 !important;
+}
+
+.app-shell > #resultPanel > #resultHistory.result-history {
+  padding-bottom: 2px !important;
+}
+
+.app-shell > #resultPanel > #resultHistoryPagination.result-history-pagination {
+  top: 2px !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  transform: none !important;
+}
 .result-history-item:hover .history-save, .result-history-item:focus-within .history-save { opacity: 1 !important; pointer-events: auto !important; }
 
 /* Align the three history actions in one bottom row. */
@@ -12988,7 +13003,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   flex: 0 0 68px !important;
   transform: none !important;
   transform-origin: top left !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   box-sizing: border-box !important;
 }
 
@@ -13019,7 +13034,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   min-height: 92px !important;
   max-height: 92px !important;
   margin: 0 !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   box-sizing: border-box !important;
 }
 
@@ -13059,7 +13074,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   align-items: center !important;
   overflow: visible !important;
   border: 1px solid #cdbfa6 !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   background: #fffdf5 !important;
   box-shadow: none !important;
   box-sizing: border-box !important;
@@ -13079,7 +13094,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   flex: 0 0 60px !important;
   border: 0 !important;
   border-right: 1px solid #d6c7a9 !important;
-  border-radius: 5px 0 0 5px !important;
+  border-radius: 8px 0 0 8px !important;
   background: transparent !important;
   box-shadow: none !important;
   line-height: 26px !important;
@@ -13112,7 +13127,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   align-items: center !important;
   justify-content: space-between !important;
   border: 0 !important;
-  border-radius: 0 5px 5px 0 !important;
+  border-radius: 0 8px 8px 0 !important;
   color: #806f57 !important;
   background: transparent !important;
   box-shadow: none !important;
@@ -13136,7 +13151,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   overflow-x: hidden !important;
   overflow-y: auto !important;
   border: 1px solid #dfbd51 !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   background: #ffeea0 !important;
   box-shadow: 0 3px 7px rgba(174, 130, 43, 0.25) !important;
   box-sizing: border-box !important;
@@ -13433,7 +13448,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   max-height: 28px !important;
   padding: 0 5px !important;
   border: 1px solid #b9d8ce !important;
-  border-radius: 7px !important;
+  border-radius: 8px !important;
   box-shadow: none !important;
   box-sizing: border-box !important;
 }
@@ -13456,7 +13471,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
    adjacent controls; older rules declared a two-pixel border. */
 #editorWorkspace > .prompt-card > .prompt-actions-row > #precisionPlacementToggle {
   border: 1px solid #b9d8ce !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   box-shadow: none !important;
   box-sizing: border-box !important;
 }
@@ -13655,7 +13670,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
-  border-radius: 7px !important;
+  border-radius: 8px !important;
   box-sizing: border-box !important;
   object-fit: cover !important;
 }
@@ -13724,7 +13739,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   padding: 0 4px !important;
   box-sizing: border-box !important;
   line-height: 24px !important;
-  border-radius: 5px !important;
+  border-radius: 8px !important;
 }
 
 /* Both insertion switches share the same frame and native switch visuals. */
@@ -13742,7 +13757,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   align-items: center !important;
   justify-content: center !important;
   border: 1px solid #b9d8ce !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   background: #fffdf5 !important;
   outline: none !important;
   box-shadow: none !important;
@@ -13871,7 +13886,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
 }
 
 /* The saved-prompt menu belongs to the full card instead of the picker. */
-#editorWorkspace > .prompt-card > .prompt-library-wide-menu {
+.prompt-library-wide-menu {
   z-index: 5000 !important;
   display: flex !important;
   flex-direction: column !important;
@@ -13879,11 +13894,11 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   opacity: 1 !important;
   pointer-events: auto !important;
 }
-#editorWorkspace > .prompt-card > .prompt-library-wide-menu.is-hidden {
+.prompt-library-wide-menu.is-hidden {
   display: none !important;
   pointer-events: none !important;
 }
-#editorWorkspace > .prompt-card > .prompt-library-wide-menu > .prompt-library-bottom-space {
+.prompt-library-wide-menu > .prompt-library-bottom-space {
   display: block !important;
   position: absolute !important;
   left: 3px !important;
@@ -13899,18 +13914,94 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   background: #ffeea0 !important;
   pointer-events: none !important;
 }
-#editorWorkspace > .prompt-card > .prompt-library-wide-menu > .island-select-option {
+.prompt-library-wide-menu > .island-select-option {
   height: 20px !important;
   min-height: 20px !important;
   max-height: 20px !important;
   flex: 0 0 20px !important;
   line-height: 16px !important;
   margin: 0 !important;
-  padding: 2px 8px !important;
+  padding: 1px 7px !important;
   box-sizing: border-box !important;
+  border: 1px solid rgba(190, 144, 37, 0.48) !important;
+  border-radius: 8px !important;
+  background: rgba(255, 255, 255, 0.36) !important;
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
+}
+
+.prompt-library-wide-menu > .island-select-option:hover,
+.prompt-library-wide-menu > .island-select-option:focus:not([aria-disabled="true"]) {
+  border-color: #c89b24 !important;
+  border-radius: 8px !important;
+  background: #fff5c5 !important;
+  box-shadow: 0 0 0 1px rgba(200, 155, 36, 0.16) !important;
+}
+
+.prompt-library-wide-menu > .island-select-option.is-selected {
+  border-color: #c99b20 !important;
+  border-radius: 8px !important;
+  color: #60491f !important;
+  background: #ffcf27 !important;
+  box-shadow: inset 0 -1px 0 rgba(161, 111, 18, 0.14) !important;
+  font-weight: 800 !important;
+}
+
+/* Keep the saved-prompt hover frame aligned with its own rounded option. */
+#appShell .prompt-library-wide-menu > .island-select-option:hover:not([aria-disabled="true"]),
+#appShell .prompt-library-wide-menu > .island-select-option:focus:not([aria-disabled="true"]) {
+  position: relative !important;
+  top: 0 !important;
+  z-index: 1 !important;
+  border-radius: 8px !important;
+  background: #fff5c5 !important;
+  background-image: none !important;
+  box-shadow: 0 0 0 1px rgba(200, 155, 36, 0.16) !important;
+}
+
+#appShell .prompt-library-wide-menu > .island-select-option.is-selected {
+  position: relative !important;
+  top: 0 !important;
+  z-index: 1 !important;
+  border-radius: 8px !important;
+}
+
+#appShell #referenceSourceMenu > #referenceFromSelection {
+  position: relative !important;
+  top: -2px !important;
+}
+
+#appShell #referenceSourceMenu > #referenceFromLocal {
+  position: relative !important;
+  top: 2px !important;
+}
+
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > #layerSelectionControl > .layer-selection-switch,
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.prompt-inline-switches > #maskFeatherControl > .prompt-optimizer-switch,
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.prompt-inline-switches > #precisionPlacementToggle > .prompt-optimizer-switch,
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.prompt-inline-switches > #optimizePromptToggle > .prompt-optimizer-switch {
+  border-radius: 4px !important;
+}
+
+#appShell #editorWorkspace .count-field > .island-select-generationCount {
+  box-sizing: border-box !important;
+  width: calc(100% - 1px) !important;
+  margin-left: 1px !important;
+}
+
+#appShell #editorWorkspace > section.prompt-card > #editorMorePanel > .parameter-row > .count-field > .island-select-generationCount,
+#appShell #editorWorkspace .outfit-parameter-row > .count-field > .island-select-outfitGenerationCount {
+  box-sizing: border-box !important;
+  width: calc(100% - 1px) !important;
+  min-width: 0 !important;
+  max-width: calc(100% - 1px) !important;
+  margin-left: 1px !important;
+  margin-right: 0 !important;
+}
+
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.favorite-prompt-control > .prompt-library-slot > .island-select-promptLibrary > .island-select-trigger > .island-select-value {
+  font-size: 9px !important;
 }
 
 /* Shift the images and following pagination up, shortening the outer frame. */
@@ -13993,7 +14084,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   max-height: 20px !important;
   font-size: 16px !important;
   line-height: 18px !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
 }
 #resultPanel.result-panel #resultHistory.result-history .result-history-item > .history-copy-prompt { left: calc(50% - 36px) !important; }
 #resultPanel.result-panel #resultHistory.result-history .result-history-item > .history-restore { left: calc(50% - 12px) !important; }
@@ -14102,7 +14193,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   height: 20px !important;
   min-height: 20px !important;
   max-height: 20px !important;
-  border-radius: 5px !important;
+  border-radius: 8px !important;
 }
 #resultPanel.result-panel #resultHistory.result-history .result-history-item > .history-copy-prompt { left: calc(50% - 30px) !important; }
 #resultPanel.result-panel #resultHistory.result-history .result-history-item > .history-restore { left: calc(50% - 12px) !important; }
@@ -14157,7 +14248,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
 }
 #resultPanel.result-panel #resultHistory.result-history .history-copy-prompt .history-action-icon {
   border: 2px solid #111 !important;
-  border-radius: 1px !important;
+  border-radius: 8px !important;
   box-sizing: border-box !important;
 }
 #resultPanel.result-panel #resultHistory.result-history .history-copy-prompt .history-action-icon::before {
@@ -14180,7 +14271,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
 }
 #resultPanel.result-panel #resultHistory.result-history .history-save .history-action-icon {
   border: 2px solid #111 !important;
-  border-radius: 1px !important;
+  border-radius: 8px !important;
   box-sizing: border-box !important;
 }
 #resultPanel.result-panel #resultHistory.result-history .history-save .history-action-icon::after {
@@ -14218,7 +14309,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   min-height: 30px !important;
   max-height: 30px !important;
   border: 0 !important;
-  border-radius: 7px !important;
+  border-radius: 8px !important;
   box-sizing: border-box !important;
 }
 
@@ -14237,7 +14328,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   min-height: 25px !important;
   max-height: 25px !important;
   border: 1px solid #70aa95 !important;
-  border-radius: 7px !important;
+  border-radius: 8px !important;
   background: #fffdf5 !important;
   color: #567166 !important;
   font-size: 9px !important;
@@ -14271,7 +14362,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   height: 28px !important;
   min-height: 28px !important;
   max-height: 28px !important;
-  border-radius: 7px !important;
+  border-radius: 8px !important;
   font-size: 9px !important;
 }
 #settingsWorkspace .section-heading.compact {
@@ -14429,7 +14520,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   max-height: 16px !important;
   font-size: 10px !important;
   line-height: 14px !important;
-  border-radius: 5px !important;
+  border-radius: 8px !important;
 }
 
 /* Final border removal for delete buttons. */
@@ -14569,7 +14660,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   color: #315f53 !important;
   background: #fffdf7 !important;
   border: 1px solid #b9d8ce !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   box-sizing: border-box !important;
   font-size: 10px !important;
 }
@@ -14780,7 +14871,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   overflow: hidden !important;
   transform: none !important;
   border: 1px solid rgba(188, 176, 148, 0.72) !important;
-  border-radius: 5px !important;
+  border-radius: 8px !important;
   color: #456652 !important;
   background: rgba(255, 253, 245, 0.92) !important;
   box-sizing: border-box !important;
@@ -14976,7 +15067,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   overflow: visible !important;
   text-overflow: clip !important;
   letter-spacing: 0 !important;
-  cursor: pointer !important;
+  cursor: default !important;
   user-select: none !important;
 }
 
@@ -15001,14 +15092,19 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
 }
 
 .prompt-optimization-review {
-  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 1800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
-  margin: 5px 0 1px;
-  padding-top: 5px;
-  border-top: 1px solid var(--line);
-  overflow: hidden;
+  margin: 0;
+  padding: 14px;
+  overflow: auto;
+  background: rgba(34, 48, 40, 0.58);
   box-sizing: border-box;
-  animation: prompt-review-expand 180ms ease-out;
+  animation: prompt-review-fade 140ms ease-out;
 }
 
 .prompt-optimization-review.is-hidden {
@@ -15018,74 +15114,124 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
 .prompt-optimization-dialog {
   display: flex;
   width: 100%;
+  max-width: 520px;
   min-height: 0;
   flex-direction: column;
-  gap: 5px;
-  padding: 0;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid #d7e6dc;
+  border-radius: 8px;
   box-sizing: border-box;
-  background: transparent;
+  background: #fffdf8;
+  box-shadow: 0 14px 38px rgba(20, 38, 29, 0.24);
+}
+
+.prompt-optimization-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.prompt-optimization-eyebrow {
+  color: #278d75;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
 }
 
 .prompt-optimization-heading h2 {
   margin: 0;
   color: var(--ink-strong);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.prompt-optimization-heading p {
+  margin: 0;
+  color: #758078;
+  font-size: 11px;
+  line-height: 16px;
 }
 
 .prompt-optimization-result-shell {
   margin: 0;
-  border-color: var(--line);
-  border-radius: 12px;
-  background: var(--parchment-light);
+  border: 1px solid #dce5df;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: inset 0 1px 2px rgba(35, 54, 43, 0.04);
 }
 
-#editorWorkspace > .prompt-card .prompt-optimization-result-shell {
+.prompt-optimization-review .prompt-optimization-result-shell {
   height: auto !important;
   min-height: 0 !important;
   max-height: none !important;
 }
 
-#editorWorkspace > .prompt-card .prompt-optimization-result-shell > .prompt-editor {
+.prompt-optimization-review .prompt-optimization-result-shell > .prompt-editor {
   width: 100%;
-  height: 120px !important;
-  min-height: 104px !important;
-  max-height: 160px !important;
+  height: 180px !important;
+  min-height: 120px !important;
+  max-height: 280px !important;
   resize: none !important;
-  padding: 6px;
+  padding: 10px 11px;
+  border: 0 !important;
+  border-radius: 8px;
+  background: #fff !important;
+  color: #37443c;
+  font-size: 12px;
+  line-height: 1.65;
 }
 
 .prompt-optimization-actions {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
-  gap: 8px;
-  padding-top: 0;
+  gap: 10px;
+  padding-top: 2px;
 }
 
 .prompt-optimization-actions > button {
-  height: 30px;
-  min-height: 30px;
-  max-height: 30px;
-  min-width: 112px;
-  padding: 2px 14px;
+  height: 36px;
+  min-height: 36px;
+  max-height: 36px;
+  min-width: 120px;
+  padding: 4px 16px;
   border-width: 1px;
-  border-radius: 12px;
-  font-size: 11px;
-  line-height: 25px;
+  border-radius: 8px;
+  line-height: 26px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: default;
+  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
 }
 
 .prompt-optimization-actions > #promptOptimizationAccept {
-  border-color: #079786;
+  border-color: #23977f;
   color: #fff;
-  background: linear-gradient(180deg, #24d6c8 0%, #12b9ad 100%);
-  box-shadow: 0 3px 0 #087f73, 0 5px 9px rgba(7, 127, 115, 0.16);
+  background: #279d83;
+  box-shadow: 0 2px 5px rgba(30, 117, 94, 0.16);
+}
+
+.prompt-optimization-actions > #promptOptimizationAccept:hover {
+  border-color: #1c806d;
+  background: #238c76;
 }
 
 .prompt-optimization-actions > #promptOptimizationKeep {
-  border-color: #d0a26b;
-  color: #805c33;
-  background: linear-gradient(180deg, #fff0d9 0%, #ffd8ad 100%);
-  box-shadow: 0 3px 0 #c7955d, 0 5px 9px rgba(164, 112, 55, 0.12);
+  border-color: #d8ded9;
+  color: #56635a;
+  background: #f7f8f5;
+  box-shadow: 0 1px 3px rgba(44, 60, 49, 0.08);
+}
+
+.prompt-optimization-actions > #promptOptimizationKeep:hover {
+  border-color: #c5d2c8;
+  background: #eef3ee;
+}
+
+@keyframes prompt-review-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* Keep saved prompts together on their own row, with switches below. */
@@ -15206,7 +15352,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   height: 28px !important;
   padding: 0 8px !important;
   border: 1px solid #dfbd51 !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   background: #fff0a9 !important;
   color: #654b2e !important;
 }
@@ -15324,7 +15470,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   max-height: var(--editor-action-height, 29px);
   padding: 0 4px;
   border-width: 1px;
-  border-radius: 7px;
+  border-radius: 8px;
   box-shadow: none;
   font-size: 10px;
   font-weight: 800;
@@ -15373,7 +15519,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   margin-top: 3px;
   padding: 4px;
   border-width: 1px;
-  border-radius: 7px;
+  border-radius: 8px;
   box-sizing: border-box;
   overflow-x: hidden;
   overflow-y: auto;
@@ -15384,7 +15530,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   min-height: 26px;
   margin: 0;
   padding: 0 5px;
-  border-radius: 5px;
+  border-radius: 8px;
 }
 
 #editorWorkspace #editorMorePanel .island-select-modelChannel .island-select-option {
@@ -15493,7 +15639,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   padding: 0 2px !important;
   box-sizing: border-box;
   border: 1px solid #cdbfa6 !important;
-  border-radius: 6px;
+  border-radius: 8px;
   background: #fffdf5;
   white-space: nowrap;
 }
@@ -15510,7 +15656,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
 }
 
 #editorWorkspace > .prompt-card > .prompt-actions-row > .prompt-inline-switches .prompt-optimizer-switch {
-  border-radius: 4px !important;
+  border-radius: 8px !important;
   width: 18px !important;
   min-width: 18px !important;
   height: 11px !important;
@@ -15522,7 +15668,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
 }
 
 #editorWorkspace > .prompt-card > .prompt-actions-row > .prompt-inline-switches .prompt-optimizer-knob {
-  border-radius: 3px !important;
+  border-radius: 8px !important;
   width: 7px !important;
   height: 7px !important;
 }
@@ -15552,7 +15698,7 @@ body.is-library-workspace-active > .app-shell > #styleLibraryWorkspace > .style-
   padding: 0 3px;
   box-sizing: border-box;
   border-width: 1px;
-  border-radius: 6px;
+  border-radius: 8px;
   box-shadow: none;
   line-height: 27px;
   white-space: nowrap;
@@ -15718,16 +15864,16 @@ body > #appShell,
   flex: 0 0 27px !important;
   overflow: hidden !important;
   border: 0 !important;
-  border-radius: 4px !important;
+  border-radius: 8px !important;
   color: var(--ink) !important;
   background: transparent !important;
   box-shadow: none !important;
   text-align: center !important;
-  cursor: pointer !important;
+  cursor: default !important;
 }
 
 .reference-source-menu > .uxp-painted-button:hover:not([aria-disabled="true"]),
-.reference-source-menu > .uxp-painted-button:focus:not([aria-disabled="true"]) {
+.reference-source-menu > .uxp-painted-button:focus-visible:not([aria-disabled="true"]) {
   color: var(--ink-strong) !important;
   background: rgba(255, 255, 255, 0.55) !important;
   opacity: 1 !important;
@@ -15747,7 +15893,7 @@ body > #appShell,
   position: relative !important;
   overflow: hidden !important;
   border: 1px solid #70aa95 !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
   background: #effaf4 !important;
 }
 
@@ -15824,7 +15970,7 @@ body > #appShell,
   justify-content: center !important;
   overflow: hidden !important;
   border: 0 !important;
-  border-radius: 3px !important;
+  border-radius: 8px !important;
   color: #725d42 !important;
   background: transparent !important;
   box-shadow: none !important;
@@ -15876,7 +16022,7 @@ body *,
 
 #editorWorkspace .layer-selection-control {
   display: inline-flex !important; flex: 0 0 auto !important; align-items: center !important; justify-content: center !important;
-  gap: 4px !important; min-height: 24px !important; color: #725d42 !important; font-size: 10px !important; white-space: nowrap !important; cursor: pointer !important;
+  gap: 4px !important; min-height: 24px !important; color: #725d42 !important; font-size: 10px !important; white-space: nowrap !important; cursor: default !important;
 }
 #editorWorkspace .layer-selection-control > input { position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0 !important; }
 #editorWorkspace .layer-selection-switch { position: relative !important; display: inline-block !important; width: 22px !important; height: 12px !important; border: 1px solid #91b5a4 !important; border-radius: 8px !important; background: #e5eee8 !important; }
@@ -15910,12 +16056,14 @@ body *,
 }
 #editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap > #referenceSourceMenu > .uxp-painted-button {
   min-height: 22px !important; height: 22px !important; max-height: 22px !important; flex: 0 0 22px !important;
-  margin: 1px 2px !important; border: 1px solid #c7dfd1 !important; border-radius: 4px !important;
+  margin: 1px 2px !important; border: 1px solid #c7dfd1 !important; border-radius: 8px !important;
   color: #426c58 !important; background: rgba(255,255,255,.78) !important; font-size: 10px !important; font-weight: 600 !important; line-height: 20px !important;
 }
 #editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap > #referenceSourceMenu > .uxp-painted-button:hover:not([aria-disabled="true"]),
 #editorWorkspace > .source-card > .reference-strip > #referenceList > #referenceAddWrap > #referenceSourceMenu > .uxp-painted-button:focus:not([aria-disabled="true"]) {
-  border-color: #72b597 !important; color: #286c56 !important; background: #e8f6ed !important;
+  border: 1px solid #4f9b70 !important; border-radius: 8px !important;
+  color: #205d3c !important; background: #d8f1df !important;
+  box-shadow: 0 1px 5px rgba(35, 88, 57, 0.24) !important;
 }
 
 
@@ -15951,10 +16099,10 @@ body *,
 }
 #editorWorkspace > .source-card > #referenceStrip > #referenceList:not(.has-references) > #referenceAddWrap > #referenceSourceMenu > .uxp-painted-button {
   flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; height: 34px !important; min-height: 34px !important; max-height: 34px !important;
-  margin: 0 !important; border: 1px solid #b9d8c8 !important; border-radius: 6px !important; font-size: 12px !important; line-height: 32px !important;
+  margin: 0 !important; border: 1px solid #b9d8c8 !important; border-radius: 8px !important; font-size: 12px !important; line-height: 32px !important;
 }
 #editorWorkspace .layer-selection-control {
-  border: 1px solid #cdbfa6 !important; border-radius: 6px !important;
+  border: 1px solid #cdbfa6 !important; border-radius: 8px !important;
   background: #fffdf5 !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.9) !important;
 }
 
@@ -15969,7 +16117,7 @@ body *,
 #editorWorkspace > .source-card > #referenceStrip > #referenceList > #referenceAddWrap > #referenceSourceMenu > .uxp-painted-button {
   flex: 1 1 0 !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important;
   height: auto !important; min-height: 22px !important; max-height: none !important; margin: 1px 0 !important;
-  border: 1px solid #c7dfd1 !important; border-radius: 4px !important; color: #426c58 !important;
+  border: 1px solid #c7dfd1 !important; border-radius: 8px !important; color: #426c58 !important;
   background: rgba(255,255,255,.78) !important; font-size: 10px !important; line-height: normal !important;
 }
 #editorWorkspace > .source-card > #referenceStrip > #referenceList:not(.has-references) > #referenceAddWrap > #referenceSourceMenu {
@@ -15979,23 +16127,871 @@ body *,
 }
 #editorWorkspace > .source-card > #referenceStrip > #referenceList:not(.has-references) > #referenceAddWrap > #referenceSourceMenu > .uxp-painted-button {
   flex: 1 1 0 !important; width: 100% !important; height: auto !important; min-height: 22px !important; max-height: none !important;
-  margin: 1px 0 !important; border: 1px solid #c7dfd1 !important; border-radius: 4px !important;
+  margin: 1px 0 !important; border: 1px solid #c7dfd1 !important; border-radius: 8px !important;
   color: #426c58 !important; background: rgba(255,255,255,.78) !important; font-size: 10px !important; line-height: normal !important;
 }
 #editorWorkspace > section.prompt-card > div.prompt-actions-row > .favorite-prompt-control {
-  flex: 0 0 216px !important; width: 216px !important; min-width: 216px !important;
+  flex: 0 0 216px !important; width: 216px !important; min-width: 216px !important; column-gap: 6px !important;
 }
 #editorWorkspace > section.prompt-card > div.prompt-actions-row > .favorite-prompt-control > .prompt-library-slot {
   flex: 0 0 100px !important; width: 100px !important; min-width: 100px !important; max-width: 100px !important;
 }
 #editorWorkspace .layer-selection-control {
-  flex: 0 0 76px !important; width: 76px !important; min-width: 76px !important; max-width: 76px !important;
+  flex: 0 0 70px !important; width: 70px !important; min-width: 70px !important; max-width: 70px !important;
+  box-sizing: border-box !important; padding-left: 2px !important; padding-right: 2px !important;
 }
 @media (max-width: 380px) {
   #editorWorkspace > section.prompt-card > div.prompt-actions-row > .favorite-prompt-control {
-    flex: 0 0 216px !important; width: 216px !important; min-width: 216px !important;
+    flex: 0 0 216px !important; width: 216px !important; min-width: 216px !important; column-gap: 6px !important;
   }
   #editorWorkspace > section.prompt-card > div.prompt-actions-row > .favorite-prompt-control > .prompt-library-slot {
     flex: 0 0 100px !important; width: 100px !important; min-width: 100px !important;
   }
+}
+
+/* Keep UXP custom controls on the standard arrow cursor. */
+#appShell .uxp-painted-button,
+#appShell .island-select-option,
+#appShell [role="button"],
+#appShell [role="option"],
+#appShell [role="menuitem"],
+#appShell [role="radio"],
+#appShell [role="switch"] {
+  cursor: default !important;
+}
+
+/* UXP can delay hover feedback while animating custom dropdown controls. */
+#appShell .island-select-trigger,
+#appShell .island-select-option {
+  transition: none !important;
+}
+
+
+/* Keep the existing select appearance while native UXP menus handle input. */
+.island-select-control.uxp-native-select-mode {
+  position: relative !important;
+}
+.island-select-control.uxp-native-select-mode > .native-select-control {
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 20 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  opacity: 0 !important;
+  pointer-events: auto !important;
+  cursor: default !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+}
+
+/* Direct tint makes hover feedback visible even when button backgrounds vary. */
+#appShell .is-hovered,
+#appShell button:hover:not(:disabled),
+#appShell [role="button"]:hover:not([aria-disabled="true"]),
+#appShell [role="option"]:hover:not([aria-disabled="true"]),
+#appShell [role="menuitem"]:hover:not([aria-disabled="true"]),
+#appShell [role="radio"]:hover:not([aria-disabled="true"]),
+#appShell [role="switch"]:hover:not([aria-disabled="true"]),
+#appShell [role="tab"]:hover:not([aria-disabled="true"]),
+#appShell [role="checkbox"]:hover:not([aria-disabled="true"]),
+#appShell input[type="button"]:hover:not(:disabled),
+#appShell input[type="submit"]:hover:not(:disabled),
+#appShell input[type="reset"]:hover:not(:disabled),
+#appShell a[href]:hover,
+#appShell .island-select-trigger:hover:not([aria-disabled="true"]),
+#appShell .island-select-option:hover:not([aria-disabled="true"]) {
+  background-image: linear-gradient(rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.42)) !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8), 0 1px 4px rgba(56, 78, 63, 0.2) !important;
+}
+
+#appShell #run.is-hovered,
+#appShell #run:hover,
+#appShell #editorClear.is-hovered,
+#appShell #editorClear:hover,
+#appShell #insert.is-hovered,
+#appShell #insert:hover,
+#appShell #autoRepairExtractClothes.is-hovered,
+#appShell #autoRepairExtractClothes:hover,
+#appShell #referenceFromSelection.is-hovered,
+#appShell #referenceFromSelection:hover,
+#appShell #referenceFromLayer.is-hovered,
+#appShell #referenceFromLayer:hover,
+#appShell #referenceFromLocal.is-hovered,
+#appShell #referenceFromLocal:hover {
+  background-image: linear-gradient(rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.42)) !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8), 0 1px 4px rgba(56, 78, 63, 0.2) !important;
+}
+
+#appShell #editorWorkspace #run:hover,
+#appShell #editorWorkspace #run.is-hovered { background: linear-gradient(180deg, #63e6dc 0%, #42d9cd 100%) !important; }
+#appShell #editorWorkspace #editorClear:hover,
+#appShell #editorWorkspace #editorClear.is-hovered { background: linear-gradient(180deg, #fffaf1 0%, #fff0d9 100%) !important; }
+#appShell #editorWorkspace #insert:hover,
+#appShell #editorWorkspace #insert.is-hovered { background: linear-gradient(180deg, #c2edc3 0%, #a6e4aa 100%) !important; }
+#appShell #editorWorkspace #autoRepairExtractClothes:hover,
+#appShell #editorWorkspace #autoRepairExtractClothes.is-hovered { background: linear-gradient(180deg, #fff7cf 0%, #ffe796 100%) !important; }
+#appShell #editorWorkspace #referenceFromSelection:hover,
+#appShell #editorWorkspace #referenceFromSelection.is-hovered,
+#appShell #editorWorkspace #referenceFromLayer:hover,
+#appShell #editorWorkspace #referenceFromLayer.is-hovered,
+#appShell #editorWorkspace #referenceFromLocal:hover,
+#appShell #editorWorkspace #referenceFromLocal.is-hovered {
+  color: #205d3c !important;
+  background: #d8f1df !important;
+  border: 1px solid #58a879 !important;
+  box-shadow: 0 1px 5px rgba(35, 88, 57, 0.24) !important;
+}
+
+#appShell #referenceQuickLayer:hover,
+#appShell #referenceQuickLayer.is-hovered,
+#appShell #referenceQuickSelection:hover,
+#appShell #referenceQuickSelection.is-hovered,
+#appShell #referenceQuickClear:hover,
+#appShell #referenceQuickClear.is-hovered {
+  color: #205d3c !important;
+  background: #c8ead4 !important;
+  border: 1px solid #438b62 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 5px rgba(35, 88, 57, 0.3) !important;
+}
+
+/* Make the source picker hover state clearly visible on its pale green tile. */
+#appShell #editorWorkspace #referenceSourceMenu > #referenceFromSelection:hover,
+#appShell #editorWorkspace #referenceSourceMenu > #referenceFromSelection.is-hovered,
+#appShell #editorWorkspace #referenceSourceMenu > #referenceFromLayer:hover,
+#appShell #editorWorkspace #referenceSourceMenu > #referenceFromLayer.is-hovered,
+#appShell #editorWorkspace #referenceSourceMenu > #referenceFromLocal:hover,
+#appShell #editorWorkspace #referenceSourceMenu > #referenceFromLocal.is-hovered {
+  border: 1px solid #27834d !important;
+  border-radius: 8px !important;
+  color: #123f27 !important;
+  background: #b8edc9 !important;
+  background-color: #b8edc9 !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.65), 0 1px 6px rgba(25, 96, 53, 0.46) !important;
+  transition: none !important;
+}
+
+#appShell #editorWorkspace #referenceSourceMenu > #referenceFromSelection:hover,
+#appShell #editorWorkspace #referenceSourceMenu > #referenceFromSelection.is-hovered,
+#appShell #editorWorkspace #referenceSourceMenu > #referenceFromLayer:hover,
+#appShell #editorWorkspace #referenceSourceMenu > #referenceFromLayer.is-hovered,
+#appShell #editorWorkspace #referenceSourceMenu > #referenceFromLocal:hover,
+#appShell #editorWorkspace #referenceSourceMenu > #referenceFromLocal.is-hovered {
+  background-image: none !important;
+}
+
+/* Keep the active workspace label on a soft, rounded selected surface. */
+.plugin-identity > #workspaceTabs > .workspace-tab-shell.is-active,
+.plugin-identity > #workspaceTabs.is-outfit-active > .workspace-tab-shell:nth-child(2),
+.plugin-identity > #workspaceTabs.is-library-active > .workspace-tab-shell:nth-child(3),
+.plugin-identity > #workspaceTabs.is-settings-active > .workspace-tab-shell:nth-child(4) {
+  border: 1px solid #e5cf86 !important;
+  border-radius: 8px !important;
+  background: #fff8df !important;
+  box-shadow: 0 1px 3px rgba(139, 111, 44, 0.14) !important;
+}
+
+/* Preserve a strong, rounded danger state despite generic hover feedback. */
+#appShell .reference-remove:hover:not([aria-disabled="true"]),
+#appShell .reference-remove.is-hovered:not([aria-disabled="true"]),
+#appShell .history-remove:hover,
+#appShell .history-remove.is-hovered,
+#appShell .product-reference-remove:hover:not([aria-disabled="true"]),
+#appShell .product-reference-remove.is-hovered:not([aria-disabled="true"]),
+#appShell .outfit-material-remove:hover:not([aria-disabled="true"]),
+#appShell .outfit-material-remove.is-hovered:not([aria-disabled="true"]) {
+  opacity: 1 !important;
+  color: #ffffff !important;
+  background: #ff202b !important;
+  background-color: #ff202b !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 5px rgba(190, 24, 35, 0.42) !important;
+  transition: none !important;
+}
+
+#resultPanel.result-panel #resultHistory.result-history .result-history-item > .history-remove:hover,
+#resultPanel.result-panel #resultHistory.result-history .result-history-item > .history-remove.is-hovered {
+  background: #ff202b !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 5px rgba(190, 24, 35, 0.42) !important;
+}
+
+/* Halve horizontal spacing between the prompt-row controls. */
+#editorWorkspace > section.prompt-card > .prompt-actions-row {
+  column-gap: 2px !important;
+}
+
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.favorite-prompt-control {
+  box-sizing: border-box !important;
+  flex: 0 0 132px !important;
+  width: 132px !important;
+  min-width: 132px !important;
+  max-width: 132px !important;
+  gap: 2px !important;
+  margin: 0 !important;
+}
+
+#editorWorkspace > section.prompt-card > .prompt-actions-row > #layerSelectionControl {
+  box-sizing: border-box !important;
+  flex: 0 0 70px !important;
+  width: 70px !important;
+  min-width: 70px !important;
+  max-width: 70px !important;
+  margin: 0 !important;
+}
+
+#editorWorkspace > section.prompt-card > .prompt-actions-row > .prompt-inline-switches > label.precision-row {
+  margin-right: 2px !important;
+}
+
+/* Keep source actions above the reference tile without covering their hit areas. */
+#appShell #editorWorkspace #referenceSourceMenu:not(.is-menu-hidden) > #referenceFromSelection,
+#appShell #editorWorkspace #referenceSourceMenu:not(.is-menu-hidden) > #referenceFromLayer,
+#appShell #editorWorkspace #referenceSourceMenu:not(.is-menu-hidden) > #referenceFromLocal {
+  position: relative !important;
+  z-index: 5001 !important;
+  pointer-events: auto !important;
+}
+
+#appShell #editorWorkspace #referenceSourceMenu > #referenceFromSelection:hover,
+#appShell #editorWorkspace #referenceSourceMenu > #referenceFromSelection.is-hovered,
+#appShell #editorWorkspace #referenceSourceMenu > #referenceFromLayer:hover,
+#appShell #editorWorkspace #referenceSourceMenu > #referenceFromLayer.is-hovered,
+#appShell #editorWorkspace #referenceSourceMenu > #referenceFromLocal:hover,
+#appShell #editorWorkspace #referenceSourceMenu > #referenceFromLocal.is-hovered {
+  border: 1px solid #27834d !important;
+  border-radius: 8px !important;
+  color: #123f27 !important;
+  background: #b8edc9 !important;
+  background-color: #b8edc9 !important;
+  background-image: none !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.65), 0 1px 6px rgba(25, 96, 53, 0.46) !important;
+}
+
+
+/* Keep the prompt-row switches visually consistent while preserving their labels and widths. */
+#editorWorkspace > section.prompt-card > .prompt-actions-row > #layerSelectionControl,
+#editorWorkspace > section.prompt-card > .prompt-actions-row > .prompt-inline-switches > label.precision-row {
+  height: 28px !important;
+  min-height: 28px !important;
+  box-sizing: border-box !important;
+  border: 1px solid #d2ded6 !important;
+  border-radius: 8px !important;
+  background: #fbfdfb !important;
+  box-shadow: none !important;
+  color: #655f53 !important;
+  transition: background-color 100ms ease, border-color 100ms ease !important;
+}
+
+#editorWorkspace > section.prompt-card > .prompt-actions-row > #layerSelectionControl:hover,
+#editorWorkspace > section.prompt-card > .prompt-actions-row > .prompt-inline-switches > label.precision-row:hover {
+  border-color: #bdcec2 !important;
+  background: #f4f8f5 !important;
+}
+
+#editorWorkspace .layer-selection-switch,
+#editorWorkspace > section.prompt-card > .prompt-actions-row > .prompt-inline-switches .prompt-optimizer-switch {
+  position: relative !important;
+  width: 18px !important;
+  min-width: 18px !important;
+  max-width: 18px !important;
+  height: 11px !important;
+  min-height: 11px !important;
+  max-height: 11px !important;
+  flex: 0 0 18px !important;
+  margin: 0 3px 0 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  border: 1px solid #becfc4 !important;
+  border-radius: 8px !important;
+  background: #e8eee9 !important;
+  transition: background-color 100ms ease, border-color 100ms ease !important;
+}
+
+#editorWorkspace .layer-selection-switch > span,
+#editorWorkspace > section.prompt-card > .prompt-actions-row > .prompt-inline-switches .prompt-optimizer-knob {
+  position: absolute !important;
+  top: 1px !important;
+  left: 1px !important;
+  width: 7px !important;
+  height: 7px !important;
+  border-radius: 50% !important;
+  background: #ffffff !important;
+  box-shadow: 0 1px 1px rgba(50, 65, 54, 0.22) !important;
+  transition: left 100ms ease !important;
+}
+
+#editorWorkspace .layer-selection-control > input:checked + .layer-selection-switch,
+#editorWorkspace > section.prompt-card > .prompt-actions-row > .prompt-inline-switches .prompt-optimizer-input:checked + .prompt-optimizer-switch {
+  border-color: #9dbbaa !important;
+  background: #c9ddcf !important;
+}
+
+#editorWorkspace .layer-selection-control > input:checked + .layer-selection-switch > span {
+  left: 9px !important;
+}
+
+#editorWorkspace > section.prompt-card > .prompt-actions-row > .prompt-inline-switches .prompt-optimizer-input:checked + .prompt-optimizer-switch .prompt-optimizer-knob {
+  left: 9px !important;
+}
+
+/* Workspace tabs use an image-backed shell; paint hover on that shell, not its transparent hit target. */
+.plugin-identity > .workspace-tabs > .workspace-tab-shell:not(.is-active):hover > .workspace-shell-icon,
+.plugin-identity > .workspace-tabs > .workspace-tab-shell:not(.is-active):focus-within > .workspace-shell-icon {
+  border-color: #c5d4c9 !important;
+  border-radius: 8px !important;
+  background: #f3f8f4 !important;
+  box-shadow: none !important;
+}
+
+.plugin-identity > .workspace-tabs > .workspace-tab-shell.is-active:hover > .workspace-shell-icon,
+.plugin-identity > .workspace-tabs > .workspace-tab-shell.is-active:focus-within > .workspace-shell-icon {
+  top: 0 !important;
+  left: 1px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.plugin-identity > #workspaceTabs {
+  overflow: hidden !important;
+}
+
+.plugin-identity > #workspaceTabs > .workspace-tab-shell:not(.is-active) > .workspace-shell-icon,
+.plugin-identity > #workspaceTabs > .workspace-tab-shell:not(.is-active):hover > .workspace-shell-icon,
+.plugin-identity > #workspaceTabs > .workspace-tab-shell:not(.is-active):focus-within > .workspace-shell-icon {
+  top: 0 !important;
+  left: 0 !important;
+  width: 24px !important;
+  min-width: 24px !important;
+  max-width: 24px !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  max-height: 24px !important;
+  box-sizing: border-box !important;
+  transform: none !important;
+}
+
+/* Last cascade layer for the requested hover frame on generated thumbnails. */
+.app-shell > section#resultPanel.result-panel > #resultHistory.result-history > .result-history-item:not(.is-placeholder):not(.is-running):hover,
+.app-shell > section#resultPanel.result-panel > #resultHistory.result-history > .result-history-item:not(.is-placeholder):not(.is-running):focus-visible {
+  border-color: #409eff !important;
+  box-shadow: 0 0 0 1px rgba(64, 158, 255, 0.25) !important;
+}
+
+/* Final UXP overrides for exact two-pixel result and pagination gaps. */
+.app-shell > #resultPanel > #resultHistory.result-history > .result-history-item {
+  position: relative !important;
+  left: -1px !important;
+  top: -1px !important;
+  transform: none !important;
+  margin-right: 2px !important;
+  margin-bottom: 2px !important;
+}
+
+.app-shell > #resultPanel > #resultHistory.result-history > .result-history-item:nth-child(4n) {
+  margin-right: 0 !important;
+}
+
+.app-shell > #resultPanel > #resultHistory.result-history {
+  padding-left: 2px !important;
+  padding-right: 2px !important;
+  padding-bottom: 2px !important;
+}
+
+.app-shell > section#resultPanel.result-panel > #resultHistoryPagination.result-history-pagination {
+  top: 0 !important;
+  height: 20px !important;
+  min-height: 20px !important;
+  max-height: 20px !important;
+  flex: 0 0 20px !important;
+  align-items: center !important;
+  padding: 2px 8px !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  transform: none !important;
+}
+
+.app-shell > section#resultPanel.result-panel > #resultHistoryPagination.result-history-pagination > #resultHistoryTotal {
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+}
+
+.app-shell > section#resultPanel.result-panel > #resultHistoryPagination.result-history-pagination > #resultHistoryPrevious,
+.app-shell > section#resultPanel.result-panel > #resultHistoryPagination.result-history-pagination > #resultHistoryNext,
+.app-shell > section#resultPanel.result-panel > #resultHistoryPagination.result-history-pagination .result-history-page-button,
+.app-shell > section#resultPanel.result-panel > #resultHistoryPagination.result-history-pagination .result-history-ellipsis,
+.app-shell > section#resultPanel.result-panel > #resultHistoryPagination.result-history-pagination .result-history-page-label {
+  height: 16px !important;
+  min-height: 16px !important;
+  max-height: 16px !important;
+  line-height: 16px !important;
+}
+
+.app-shell > section#resultPanel.result-panel > #resultHistoryPagination.result-history-pagination .result-history-page-button.is-active {
+  width: 16px !important;
+  min-width: 16px !important;
+  max-width: 16px !important;
+  flex-basis: 16px !important;
+}
+
+.app-shell > section#resultPanel.result-panel {
+  transform: translateY(6px) !important;
+}
+
+/* Keep all prompt-row spacing at two pixels. */
+#editorWorkspace > section.prompt-card > #editorMorePanel {
+  order: 1 !important;
+  margin: 2px 0 0 !important;
+}
+
+#editorWorkspace > section.prompt-card > .prompt-editor-shell {
+  margin: 0 !important;
+}
+
+#editorWorkspace > section.prompt-card > .prompt-actions-row {
+  order: 2 !important;
+  top: 0 !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
+  margin: 1px 0 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+
+#editorWorkspace > section.prompt-card > .prompt-actions-row > * {
+  margin: 0 2px 0 0 !important;
+}
+
+#editorWorkspace > section.prompt-card > .prompt-actions-row > :last-child {
+  margin-right: 0 !important;
+}
+
+#editorWorkspace > section.prompt-card > .prompt-actions-row > .favorite-prompt-control,
+#editorWorkspace > section.prompt-card > .prompt-actions-row > .prompt-inline-switches {
+  gap: 0 !important;
+  margin: 0 !important;
+}
+
+#editorWorkspace > section.prompt-card > .prompt-actions-row > .favorite-prompt-control > *,
+#editorWorkspace > section.prompt-card > .prompt-actions-row > .prompt-inline-switches > label.precision-row {
+  margin: 0 2px 0 0 !important;
+}
+
+#editorWorkspace > section.prompt-card > .prompt-actions-row > .favorite-prompt-control > :last-child,
+#editorWorkspace > section.prompt-card > .prompt-actions-row > .prompt-inline-switches > label.precision-row:last-child {
+  margin-right: 0 !important;
+}
+
+#editorWorkspace > section.prompt-card > #editorMorePanel > .parameter-row {
+  height: 29px !important;
+  min-height: 29px !important;
+  max-height: 29px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+
+#editorWorkspace > section.prompt-card > #editorMorePanel > .parameter-row > .parameter-field {
+  margin: 0 2px 0 0 !important;
+}
+
+#editorWorkspace > section.prompt-card > #editorMorePanel > .parameter-row > .parameter-field:last-child {
+  margin-right: 0 !important;
+}
+
+#editorWorkspace > section.prompt-card > #editorMorePanel > .parameter-row > .parameter-field {
+  min-width: 0 !important;
+}
+
+#editorWorkspace > section.prompt-card > #editorMorePanel > .parameter-row > .parameter-field > .island-select-control {
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+
+#editorWorkspace > section.prompt-card > .prompt-editor-actions {
+  order: 3 !important;
+  height: 29px !important;
+  min-height: 29px !important;
+  max-height: 29px !important;
+  margin: 1px 0 0 !important;
+  gap: 0 !important;
+}
+
+#editorWorkspace > section.prompt-card > .prompt-editor-actions > button {
+  margin: 0 2px 0 0 !important;
+}
+
+#editorWorkspace > section.prompt-card > .prompt-editor-actions > button:last-child {
+  margin-right: 0 !important;
+}
+
+#editorWorkspace > section.prompt-card > .prompt-editor-actions > button {
+  min-width: 0 !important;
+}
+
+/* Narrow only the two right-side controls to keep the row inside the panel. */
+#editorWorkspace > section.prompt-card > .prompt-actions-row {
+  column-gap: 2px !important;
+}
+
+#editorWorkspace > section.prompt-card > .prompt-actions-row > * {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+#editorWorkspace > section.prompt-card > .prompt-actions-row > .favorite-prompt-control,
+#editorWorkspace > section.prompt-card > .prompt-actions-row > #layerSelectionControl {
+  margin-right: 2px !important;
+}
+
+#editorWorkspace > section.prompt-card > .prompt-actions-row > .prompt-inline-switches {
+  flex: 1 1 0 !important;
+  width: auto !important;
+  min-width: 0 !important;
+  gap: 0 !important;
+}
+
+#editorWorkspace > section.prompt-card > .prompt-actions-row > .prompt-inline-switches > #maskFeatherControl {
+  flex: 1 1 0 !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  max-width: none !important;
+}
+
+#editorWorkspace > section.prompt-card > .prompt-actions-row > .prompt-inline-switches > #precisionPlacementToggle {
+  flex: 1 1 0 !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  max-width: none !important;
+}
+
+#editorWorkspace > section.prompt-card > .prompt-actions-row > .prompt-inline-switches > #optimizePromptToggle {
+  flex: 1 1 0 !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  max-width: none !important;
+}
+
+#editorWorkspace > section.prompt-card > .prompt-actions-row > .prompt-inline-switches > label.precision-row {
+  margin: 0 !important;
+  padding-right: 1px !important;
+  padding-left: 1px !important;
+}
+
+#editorWorkspace > section.prompt-card > .prompt-actions-row > .prompt-inline-switches > #maskFeatherControl {
+  margin: 0 2px 0 0 !important;
+}
+
+#editorWorkspace > section.prompt-card > .prompt-actions-row > .prompt-inline-switches > #precisionPlacementToggle {
+  margin: 0 2px 0 0 !important;
+}
+
+#editorWorkspace > section.prompt-card > .prompt-actions-row > .prompt-inline-switches > #optimizePromptToggle {
+  margin-right: 0 !important;
+}
+
+#editorWorkspace > section.prompt-card > .prompt-actions-row > .prompt-inline-switches .prompt-optimizer-switch {
+  margin-right: 2px !important;
+}
+
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.favorite-prompt-control {
+  width: 130px !important;
+  min-width: 130px !important;
+  max-width: 130px !important;
+  flex: 0 0 130px !important;
+  border: 0 !important;
+}
+
+#editorWorkspace > section.prompt-card > div.prompt-actions-row {
+  column-gap: 2px !important;
+}
+
+#editorWorkspace > section.prompt-card > div.prompt-actions-row > * {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+#editorWorkspace > section.prompt-card > div.prompt-actions-row > .favorite-prompt-control > #favoritePrompt {
+  width: 28px !important;
+  min-width: 28px !important;
+  max-width: 28px !important;
+  flex: 0 0 28px !important;
+  margin: 0 !important;
+}
+
+#editorWorkspace > section.prompt-card > div.prompt-actions-row > .favorite-prompt-control::after {
+  display: none !important;
+  content: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+#editorWorkspace > section.prompt-card > div.prompt-actions-row > .favorite-prompt-control > .prompt-library-slot {
+  width: 88px !important;
+  min-width: 88px !important;
+  max-width: 88px !important;
+  flex: 0 0 88px !important;
+  margin: 0 !important;
+}
+
+#editorWorkspace > section.prompt-card > div.prompt-actions-row > .favorite-prompt-control > .prompt-library-slot > .island-select-promptLibrary {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-right: 0 !important;
+  box-sizing: border-box !important;
+}
+
+#editorWorkspace > section.prompt-card > div.prompt-actions-row > .favorite-prompt-control > .prompt-library-slot > .island-select-promptLibrary > .island-select-trigger {
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  box-sizing: border-box !important;
+  border: 1px solid #d2ded6 !important;
+  border-radius: 8px !important;
+  color: #655f53 !important;
+  background: #fbfdfb !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+  transition: background-color 100ms ease, border-color 100ms ease !important;
+}
+
+#editorWorkspace > section.prompt-card > div.prompt-actions-row > .favorite-prompt-control {
+  column-gap: 2px !important;
+}
+
+#editorWorkspace > section.prompt-card > div.prompt-actions-row > .favorite-prompt-control > .prompt-library-slot > .island-select-promptLibrary > .island-select-trigger:hover,
+#editorWorkspace > section.prompt-card > div.prompt-actions-row > .favorite-prompt-control > .prompt-library-slot > .island-select-promptLibrary > .island-select-trigger:focus,
+#editorWorkspace > section.prompt-card > div.prompt-actions-row > .favorite-prompt-control > .prompt-library-slot > .island-select-promptLibrary > .island-select-trigger:focus-visible,
+#editorWorkspace > section.prompt-card > div.prompt-actions-row > .favorite-prompt-control > .prompt-library-slot > .island-select-promptLibrary.is-open > .island-select-trigger {
+  border-color: #bdcec2 !important;
+  background: #f4f8f5 !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+#editorWorkspace > section.prompt-card > div.prompt-actions-row > .favorite-prompt-control,
+#editorWorkspace > section.prompt-card > div.prompt-actions-row > .favorite-prompt-control::before,
+#editorWorkspace > section.prompt-card > div.prompt-actions-row > .favorite-prompt-control::after {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+/* Final spacing override: each adjacent control uses one 2px gap source. */
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row {
+  column-gap: 2px !important;
+}
+
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.favorite-prompt-control,
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > label#layerSelectionControl,
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.prompt-inline-switches {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.favorite-prompt-control {
+  display: flex !important;
+  width: 118px !important;
+  min-width: 118px !important;
+  max-width: 118px !important;
+  flex: 0 0 118px !important;
+  column-gap: 2px !important;
+}
+
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.favorite-prompt-control > #favoritePrompt,
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.favorite-prompt-control > .prompt-library-slot {
+  margin: 0 !important;
+}
+
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.prompt-inline-switches {
+  column-gap: 2px !important;
+}
+
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.prompt-inline-switches > label.precision-row {
+  margin: 0 !important;
+}
+
+/* Final prompt tool geometry. Keep each visual gap at exactly two pixels. */
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row {
+  display: flex !important;
+  justify-content: flex-start !important;
+  column-gap: 2px !important;
+}
+
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.favorite-prompt-control {
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex: 0 0 118px !important;
+  justify-content: flex-start !important;
+  width: 118px !important;
+  min-width: 118px !important;
+  max-width: 118px !important;
+  column-gap: 2px !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.favorite-prompt-control > #favoritePrompt {
+  box-sizing: border-box !important;
+  flex: 0 0 28px !important;
+  width: 28px !important;
+  min-width: 28px !important;
+  max-width: 28px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid #d4ae49 !important;
+  border-radius: 8px !important;
+  color: #715521 !important;
+  background: #fff0a9 !important;
+  box-shadow: none !important;
+}
+
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.favorite-prompt-control > .prompt-library-slot {
+  box-sizing: border-box !important;
+  flex: 0 0 88px !important;
+  width: 88px !important;
+  min-width: 88px !important;
+  max-width: 88px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+#appShell #editorWorkspace > section.prompt-card > div.favorite-prompt-control > .prompt-library-slot > .island-select-promptLibrary,
+#appShell #editorWorkspace > section.prompt-card > div.favorite-prompt-control > .prompt-library-slot > .island-select-promptLibrary > .island-select-trigger {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+}
+
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > label#layerSelectionControl {
+  box-sizing: border-box !important;
+  flex: 0 0 70px !important;
+  width: 70px !important;
+  min-width: 70px !important;
+  max-width: 70px !important;
+  margin: 0 !important;
+}
+
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.prompt-inline-switches {
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex: 1 1 0 !important;
+  justify-content: flex-start !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  column-gap: 2px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.prompt-inline-switches > label.precision-row {
+  box-sizing: border-box !important;
+  flex: 1 1 0 !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding-right: 2px !important;
+  padding-left: 2px !important;
+}
+
+/* Lock every visible gap in the prompt tool row to the same two pixels. */
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 0 !important;
+}
+
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.favorite-prompt-control {
+  display: flex !important;
+  box-sizing: border-box !important;
+  flex: 0 0 118px !important;
+  width: 118px !important;
+  min-width: 118px !important;
+  max-width: 118px !important;
+  gap: 0 !important;
+  padding: 0 !important;
+}
+
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.prompt-inline-switches {
+  display: flex !important;
+  box-sizing: border-box !important;
+  flex: 1 1 0 !important;
+  width: auto !important;
+  min-width: 0 !important;
+  gap: 0 !important;
+  padding: 0 !important;
+}
+
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > *,
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.favorite-prompt-control > *,
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.prompt-inline-switches > label.precision-row {
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+
+/* Use margins for UXP's flex layout so each visible control has one exact gap. */
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.favorite-prompt-control,
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > label#layerSelectionControl,
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.favorite-prompt-control > #favoritePrompt,
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.prompt-inline-switches > label.precision-row:not(:last-child) {
+  margin-right: 2px !important;
+}
+
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.prompt-inline-switches,
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.favorite-prompt-control > .prompt-library-slot,
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.prompt-inline-switches > label.precision-row:last-child {
+  margin-right: 0 !important;
+}
+
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.prompt-inline-switches > label.precision-row {
+  flex: 1 1 0 !important;
+  width: 0 !important;
+}
+
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.favorite-prompt-control > .prompt-library-slot > .island-select-promptLibrary {
+  display: block !important;
+  box-sizing: border-box !important;
+  flex: none !important;
+  width: 88px !important;
+  min-width: 88px !important;
+  max-width: 88px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: none !important;
+}
+
+#appShell #editorWorkspace > section.prompt-card > div.prompt-actions-row > div.favorite-prompt-control > .prompt-library-slot > .island-select-promptLibrary > .island-select-trigger {
+  box-sizing: border-box !important;
+  flex: none !important;
+  width: 88px !important;
+  min-width: 88px !important;
+  max-width: 88px !important;
+  margin: 0 !important;
+  transform: none !important;
 }

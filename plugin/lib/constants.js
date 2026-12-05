@@ -5,7 +5,7 @@ const API_CONFIG = Object.freeze({
   taskEndpoint: "https://www.katuai.cn/v1/images/tasks",
   historyEndpoint: "https://www.katuai.cn/v1/images/history",
   pricingEndpoint: "https://www.katuai.cn/api/open/v1/pricing",
-  promptOptimizerEndpoint: "https://api.veinac.vip/v1/responses",
+  promptOptimizerEndpoint: "https://api.codekey.ai/v1/responses",
   volcImageEndpoint: "https://ark.cn-beijing.volces.com/api/v3/images/generations",
   promptOptimizerModel: "gpt-6.2-sol",
   promptOptimizerReasoningEffort: "low",
@@ -29,7 +29,7 @@ const API_CONFIG = Object.freeze({
 });
 
 const UPDATE_CONFIG = Object.freeze({
-  currentVersion: "1.10.66",
+  currentVersion: "1.10.223",
   latestReleaseApi: "https://updates.8.208.32.40.sslip.io/latest.json",
   releasesPage: "https://updates.8.208.32.40.sslip.io/",
   updaterFolder: "updater",

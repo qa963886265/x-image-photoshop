@@ -99,6 +99,8 @@ const COLOR_SAMPLE_POLL_MS = 250;
 const COLOR_SAMPLE_TIMEOUT_MS = 60 * 1000;
 const STATUS_HIDE_DELAY_MS = 5000;
 const MODEL_PROGRESS_POLL_MS = 5000;
+const MODEL_PROGRESS_STALE_MS = 180000;
+const USE_NATIVE_SELECT_MENUS = false;
 const UPDATE_LAUNCH_TIMEOUT_MS = 120 * 1000;
 const MODEL_PROGRESS_FILE = "jx-model-download-progress.json";
 const COLOR_REPLACE_MAX_PIXELS = 12 * 1024 * 1024;
@@ -185,6 +187,10 @@ const DEFAULT_OUTFIT_EXTRA_PROMPT = "背景浅蓝色";
 const elements = {};
 const islandSelectControls = new Map();
 let islandSelectDocumentListenerAttached = false;
+let clickPerformanceLoggedSamples = 0;
+let activeIslandSelectControl = null;
+let activeOutfitMaterialTile = null;
+let activeProductReferenceMenu = null;
 let pricingRefreshTimer = null;
 let pricingRequest = null;
 let fitNoticeBaseText = "";
@@ -255,6 +261,7 @@ let promptContinuationFocused = false;
 let promptContinuationBlinkTimer = null;
 let styleLibraryPageIndex = 0;
 let styleLibrarySearchTimer = null;
+let settingsSaveTimer = null;
 let styleLibraryDetailTemplateId = "";
 let styleLibraryDetailImageRequestToken = 0;
 let styleLibraryUpdater = null;
@@ -282,10 +289,10 @@ const BUTTON_STYLE_PROPERTIES = [
   "margin", "padding", "flex", "flex-grow", "flex-shrink", "flex-basis", "align-self", "box-sizing",
   "border", "border-radius", "box-shadow", "background", "background-color", "background-image",
   "color", "-webkit-text-fill-color", "font", "font-family", "font-size", "font-weight", "line-height",
-  "text-align", "text-decoration", "white-space", "overflow", "cursor", "user-select"
+  "text-align", "text-decoration", "white-space", "overflow", "user-select"
 ];
 
-function createPaintedButton(source = null) {
+function createPaintedButton(source = null, { handleKeyboard = true } = {}) {
   const button = document.createElement("div");
   button.className = `${source && source.className || ""} uxp-painted-button`.trim();
   if (source) {
@@ -314,8 +321,16 @@ function createPaintedButton(source = null) {
     get() { return this.getAttribute("aria-disabled") === "true"; },
     set(value) {
       const isDisabled = Boolean(value);
+      const expectedTabIndex = isDisabled ? -1 : (this.__enabledTabIndex ?? 0);
+      const expectedOpacity = isDisabled ? "0.48" : "";
+      if (
+        this.getAttribute("aria-disabled") === (isDisabled ? "true" : "false") &&
+        this.tabIndex === expectedTabIndex &&
+        this.classList.contains("is-disabled") === isDisabled &&
+        this.style.opacity === expectedOpacity
+      ) return;
       this.setAttribute("aria-disabled", isDisabled ? "true" : "false");
-      this.tabIndex = isDisabled ? -1 : (this.__enabledTabIndex ?? 0);
+      this.tabIndex = expectedTabIndex;
       this.classList.toggle("is-disabled", isDisabled);
       if (isDisabled) this.style.opacity = "0.48";
       else this.style.removeProperty("opacity");
@@ -328,6 +343,7 @@ function createPaintedButton(source = null) {
     event.preventDefault();
     event.stopImmediatePropagation();
   }, true);
+  if (!handleKeyboard) return button;
   button.addEventListener("keydown", (event) => {
     if (button.disabled) return;
     if (event.key === "Enter") {
@@ -760,23 +776,15 @@ function dispatchSelectChange(select) {
 }
 
 function closeIslandSelect(control, restoreFocus) {
-  if (!control) return;
-  if (control.coveredPrompt) {
-    control.coveredPrompt.classList.remove("is-covered-by-ratio-menu");
-    control.coveredPrompt = null;
-  }
-  if (control.root.classList.contains("is-open")) {
-    const panel = control.root.closest("#editorMorePanel");
-    if (panel) {
-      panel.classList.remove("is-select-open");
-      panel.querySelector(".is-select-open-row")?.classList.remove("is-select-open-row");
-    }
-  }
+  if (!control || activeIslandSelectControl !== control) return;
+  activeIslandSelectControl = null;
   control.root.classList.remove("is-open");
   control.menu.classList.add("is-hidden");
   control.trigger.setAttribute("aria-expanded", "false");
-  const outputCard = control.root.closest(".output-card");
-  if (outputCard) outputCard.classList.remove("is-select-open");
+  control.outputCard?.classList.remove("is-select-open");
+  control.morePanel?.classList.remove("is-select-open");
+  control.moreRow?.classList.remove("is-select-open-row");
+  control.coveredPrompt?.classList.remove("is-covered-by-ratio-menu");
   if (restoreFocus) {
     try {
       control.trigger.focus();
@@ -787,16 +795,13 @@ function closeIslandSelect(control, restoreFocus) {
 }
 
 function closeAllIslandSelects(exceptControl) {
-  islandSelectControls.forEach((control) => {
-    if (control !== exceptControl) closeIslandSelect(control, false);
-  });
+  const active = activeIslandSelectControl;
+  if (active && active !== exceptControl) closeIslandSelect(active, false);
 }
 
 function focusIslandOption(control, direction) {
   if (!control) return;
-  const items = Array.from(control.menu.children || []).filter(
-    (child) => child.classList && child.classList.contains("island-select-option") && !child.disabled
-  );
+  const items = control.items.filter((item) => item.getAttribute("aria-disabled") !== "true");
   if (!items.length) return;
   const activeIndex = items.indexOf(document.activeElement);
   const selectedIndex = items.findIndex((item) => item.classList.contains("is-selected"));
@@ -816,44 +821,49 @@ function focusIslandOption(control, direction) {
 function openIslandSelect(select, control, focusOption) {
   if (!select || !control || select.disabled) return;
   closeAllIslandSelects(control);
-  refreshIslandSelect(select, true);
+  const bounds = control.opensUpward ? control.root.getBoundingClientRect() : null;
+  activeIslandSelectControl = control;
+  refreshIslandSelect(select, false);
   control.root.classList.add("is-open");
   control.menu.classList.remove("is-hidden");
   control.trigger.setAttribute("aria-expanded", "true");
-  const outputCard = control.root.closest(".output-card");
-  if (outputCard && select === elements.aspectRatio) outputCard.classList.add("is-select-open");
-  // Anchor above the picker while matching both edges of the prompt section.
+  control.outputCard?.classList.add("is-select-open");
+  control.morePanel?.classList.add("is-select-open");
+  control.moreRow?.classList.add("is-select-open-row");
+  control.coveredPrompt?.classList.add("is-covered-by-ratio-menu");
+  // Anchor the saved-prompt menu to the trigger in viewport coordinates.
   if (select === elements.promptLibrary) {
+    const pickerBounds = control.root.getBoundingClientRect();
+    const favoriteBounds = control.root.parentElement
+      ? control.root.parentElement.getBoundingClientRect()
+      : pickerBounds;
+    const actionRow = document.querySelector("#editorWorkspace > .prompt-card > .prompt-editor-actions");
+    const actionBounds = actionRow ? actionRow.getBoundingClientRect() : null;
     control.root.style.setProperty("position", "relative", "important");
     control.root.style.setProperty("width", "100%", "important");
     control.root.style.setProperty("min-width", "0", "important");
     control.root.style.setProperty("max-width", "100%", "important");
     control.root.style.setProperty("overflow", "visible", "important");
-    control.menu.style.setProperty("position", "absolute", "important");
-    const promptFrame = document.querySelector("#editorWorkspace > .prompt-card");
-    // Use the full prompt card as the containing block, not the narrow picker.
-    if (promptFrame && control.menu.parentNode !== promptFrame) {
-      promptFrame.appendChild(control.menu);
+    control.menu.style.setProperty("position", "fixed", "important");
+    if (control.menu.parentNode !== document.body) {
+      document.body.appendChild(control.menu);
     }
     control.menu.classList.add("prompt-library-wide-menu");
     control.menu.style.setProperty("right", "auto", "important");
-    control.menu.style.setProperty("top", "calc(100% + 2px)", "important");
+    const menuTop = Math.max(0, (actionBounds ? actionBounds.top : pickerBounds.bottom + 2) + 1);
+    control.menu.style.setProperty("top", `${menuTop}px`, "important");
     control.menu.style.setProperty("bottom", "auto", "important");
-    control.menu.style.setProperty("left", "3px", "important");
-    const promptCardWidth = promptFrame
-      ? (Number(promptFrame.clientWidth) || Number(promptFrame.getBoundingClientRect().width) || 0)
-      : 0;
-    control.menu.style.setProperty("width", `${Math.max(1, promptCardWidth)}px`, "important");
+    control.menu.style.setProperty("left", `${Math.max(0, (actionBounds ? actionBounds.left : favoriteBounds.left - 3) + 1)}px`, "important");
+    control.menu.style.setProperty("width", `${Math.max(1, actionBounds ? actionBounds.width : pickerBounds.width + 8)}px`, "important");
     control.menu.style.setProperty("min-width", "0", "important");
     control.menu.style.setProperty("max-width", "none", "important");
-    const promptRowCount = Math.max(1, Math.min(MAX_FAVORITE_PROMPTS,
-      Array.from(control.menu.children || []).filter((item) => item.classList.contains("island-select-option")).length));
+    const promptRowCount = Math.max(1, Math.min(MAX_FAVORITE_PROMPTS, control.items.length));
     control.menu.style.setProperty("min-height", "0px", "important");
-    const height = promptRowCount * 20 + 7;
+    const height = promptRowCount === 1 ? 28 : promptRowCount * 20 + 4;
     control.menu.style.setProperty("height", `${height}px`, "important");
     control.menu.style.setProperty("max-height", `${MAX_FAVORITE_PROMPTS * 20 + 7}px`, "important");
     control.menu.style.setProperty("margin", "0", "important");
-    control.menu.style.setProperty("padding", "3px 3px 2px", "important");
+    control.menu.style.setProperty("padding", "3px", "important");
     control.menu.style.setProperty("overflow", "hidden", "important");
     control.menu.style.setProperty("box-sizing", "border-box", "important");
     control.menu.style.setProperty("border", "1px solid #dfbd51", "important");
@@ -861,38 +871,29 @@ function openIslandSelect(select, control, focusOption) {
     control.menu.style.setProperty("background", "#ffeea0", "important");
     control.menu.style.setProperty("box-shadow", "0 3px 7px rgba(174, 130, 43, 0.25)", "important");
     // Pin the lower inset above native button painting in UXP.
-    let bottomSpace = control.menu.querySelector(".prompt-library-bottom-space");
-    if (!bottomSpace) {
-      bottomSpace = document.createElement("div");
+    if (!control.bottomSpace) {
+      const bottomSpace = document.createElement("div");
       bottomSpace.className = "prompt-library-bottom-space";
       bottomSpace.setAttribute("aria-hidden", "true");
+      control.menu.appendChild(bottomSpace);
+      control.bottomSpace = bottomSpace;
     }
-    control.menu.appendChild(bottomSpace);
   }
-  const isRatioMenu = select === elements.aspectRatio;
-  const morePanel = control.root.closest("#editorMorePanel");
-  if (morePanel) {
-    morePanel.classList.add("is-select-open");
-    control.root.closest(".parameter-row, .auto-repair-controls")?.classList.add("is-select-open-row");
-  }
-  if (isRatioMenu || morePanel) {
-    const bounds = control.root.getBoundingClientRect();
+  if (bounds) {
     const visual = window.visualViewport;
     const root = document.documentElement;
-    const visibleSize = (...sizes) => Math.min(...sizes.map(Number).filter((size) => size > 0 && Number.isFinite(size)));
-    const viewportWidth = visibleSize(window.innerWidth, root.clientWidth, visual && visual.width);
+    const widths = [window.innerWidth, root.clientWidth, visual && visual.width]
+      .map(Number).filter((size) => size > 0 && Number.isFinite(size));
+    const viewportWidth = widths.length ? Math.min(...widths) : bounds.right + 8;
     const viewportTop = Number(visual && visual.offsetTop) || 0;
     const viewportLeft = Number(visual && visual.offsetLeft) || 0;
     const spaceAbove = Math.max(0, bounds.top - viewportTop - 8);
-    const style = control.menu.style;
-    style.removeProperty("width");
-    style.removeProperty("min-width");
-    style.setProperty("top", "auto", "important");
-    style.setProperty("bottom", "100%", "important");
-    style.setProperty("max-height", "none", "important");
-    const naturalWidth = isRatioMenu ? 240 : Math.max(select === elements.modelChannel ? 166 : 0, control.menu.getBoundingClientRect().width, bounds.width);
-    const menuWidth = Math.max(1, Math.min(naturalWidth || bounds.width, viewportWidth - 16));
+    const naturalWidth = select === elements.aspectRatio ? 240 :
+      Math.max(select === elements.modelChannel ? 166 : 0, bounds.width);
+    const menuWidth = Math.max(1, Math.min(naturalWidth, viewportWidth - 16));
     const menuLeft = Math.max(viewportLeft + 8, Math.min(bounds.left, viewportLeft + viewportWidth - menuWidth - 8));
+    const style = control.menu.style;
+    style.setProperty("top", "auto", "important");
     style.setProperty("left", `${menuLeft - bounds.left}px`, "important");
     style.setProperty("right", "auto", "important");
     style.setProperty("width", `${menuWidth}px`, "important");
@@ -902,94 +903,92 @@ function openIslandSelect(select, control, focusOption) {
     style.setProperty("margin", "0", "important");
     control.menu.scrollTop = 0;
   }
-  if (morePanel || isRatioMenu) {
-    const prompt = document.querySelector("#editorWorkspace .prompt-editor-shell");
-    if (prompt) {
-      control.coveredPrompt = prompt;
-      prompt.classList.add("is-covered-by-ratio-menu");
-    }
-  }
-  if (select === elements.resolution) {
-    refreshLivePricing("resolution-menu").catch(() => {});
-  }
-  if (focusOption) setTimeout(() => focusIslandOption(control, "selected"), 0);
+  if (focusOption) focusIslandOption(control, "selected");
 }
 
-function selectIslandOption(select, control, index) {
-  // The custom menu only contains visible options. Map its index back to the
-  // native select instead of indexing through hidden unsupported sizes.
-  const options = select
-    ? Array.from(select.options || []).filter((item) => !item.hidden)
-    : [];
-  const option = options[index];
-  if (!option || select.disabled || option.disabled) return;
-  select.selectedIndex = Array.from(select.options || []).indexOf(option);
-  dispatchSelectChange(select);
-  syncIslandSelects();
+function selectIslandOption(control, item) {
+  const { select } = control;
+  const index = item.__islandNativeIndex;
+  const option = (select.options || [])[index];
+  if (activeIslandSelectControl !== control || !option || option.hidden || option.disabled || select.disabled) return;
   closeIslandSelect(control, true);
+  select.selectedIndex = index;
+  dispatchSelectChange(select);
+  refreshIslandSelect(select, false);
 }
 
-function refreshIslandSelect(select, rebuildOptions) {
+function refreshIslandMenuOptions(control, selectedOption) {
+  const { items, menu, select } = control;
+  const nativeOptions = select.options || [];
+  let count = 0;
+  for (let nativeIndex = 0; nativeIndex < nativeOptions.length; nativeIndex += 1) {
+    const option = nativeOptions[nativeIndex];
+    if (option.hidden) continue;
+    let item = items[count];
+    if (!item) {
+      item = document.createElement("div");
+      item.className = "island-select-option";
+      item.setAttribute("role", "option");
+      menu.insertBefore(item, control.bottomSpace || null);
+      items.push(item);
+    }
+    count += 1;
+    item.__islandNativeIndex = nativeIndex;
+    const label = option.textContent;
+    const title = option.title || label;
+    const disabled = Boolean(option.disabled);
+    const selected = option === selectedOption;
+    if (item.textContent !== label) item.textContent = label;
+    if (item.title !== title) item.title = title;
+    if (item.tabIndex !== (disabled ? -1 : 0)) item.tabIndex = disabled ? -1 : 0;
+    if (item.getAttribute("aria-disabled") !== String(disabled)) item.setAttribute("aria-disabled", String(disabled));
+    if (item.classList.contains("is-selected") !== selected) item.classList.toggle("is-selected", selected);
+    if (item.getAttribute("aria-selected") !== String(selected)) item.setAttribute("aria-selected", String(selected));
+  }
+  while (items.length > count) menu.removeChild(items.pop());
+  control.menuSelection = selectedOption;
+  control.optionsDirty = false;
+}
+
+function refreshIslandSelect(select, optionsChanged) {
   const control = islandSelectControls.get(select);
   if (!control) return;
-  const options = Array.from(select.children || []).filter((child) => (
-    child.tagName === "OPTION" && !child.hidden
-  ));
-  const selectedIndex = Math.max(0, options.findIndex((option) => option.value === select.value));
-  const selectedOption = options[selectedIndex] || null;
-  control.trigger.disabled = Boolean(select.disabled);
-  control.root.classList.toggle("is-disabled", Boolean(select.disabled));
-  control.value.textContent = select === elements.promptLibrary
+  const options = select.options || [];
+  const currentValue = select.value;
+  let selectedOption = options[select.selectedIndex];
+  if (!selectedOption || selectedOption.hidden || selectedOption.value !== currentValue) {
+    let firstVisible = null;
+    selectedOption = null;
+    for (let index = 0; index < options.length; index += 1) {
+      const option = options[index];
+      if (option.hidden) continue;
+      if (!firstVisible) firstVisible = option;
+      if (option.value === currentValue) {
+        selectedOption = option;
+        break;
+      }
+    }
+    selectedOption = selectedOption || firstVisible;
+  }
+  const disabled = Boolean(select.disabled);
+  if (control.trigger.disabled !== disabled) control.trigger.disabled = disabled;
+  if (control.root.classList.contains("is-disabled") !== disabled) {
+    control.root.classList.toggle("is-disabled", disabled);
+  }
+  const valueText = select === elements.promptLibrary
     ? "选择提词"
     : (selectedOption ? selectedOption.getAttribute("data-short-label") || selectedOption.textContent : "请选择");
-  control.value.title = selectedOption ? (selectedOption.title || selectedOption.textContent) : "请选择";
+  const valueTitle = selectedOption ? (selectedOption.title || selectedOption.textContent) : "请选择";
+  if (control.value.textContent !== valueText) control.value.textContent = valueText;
+  if (control.value.title !== valueTitle) control.value.title = valueTitle;
 
-  if (rebuildOptions) {
-    let menuItems = Array.from(control.menu.children || []).filter(
-      (child) => child.classList && child.classList.contains("island-select-option")
-    );
-    if (menuItems.length !== options.length) {
-      while (control.menu.firstChild) control.menu.removeChild(control.menu.firstChild);
-      options.forEach(() => {
-        const item = createPaintedButton();
-        item.classList.add("island-select-option");
-        item.setAttribute("role", "option");
-        item.addEventListener("click", () => {
-          selectIslandOption(select, control, Number(item.__islandOptionIndex));
-        });
-        item.addEventListener("keydown", (event) => {
-          if (event.key === "ArrowDown") {
-            event.preventDefault();
-            focusIslandOption(control, "next");
-          } else if (event.key === "ArrowUp") {
-            event.preventDefault();
-            focusIslandOption(control, "previous");
-          } else if (event.key === "Home") {
-            event.preventDefault();
-            focusIslandOption(control, "first");
-          } else if (event.key === "End") {
-            event.preventDefault();
-            focusIslandOption(control, "last");
-          } else if (event.key === "Escape") {
-            event.preventDefault();
-            closeIslandSelect(control, true);
-          }
-        });
-        control.menu.appendChild(item);
-      });
-      menuItems = Array.from(control.menu.children || []).filter(
-        (child) => child.classList && child.classList.contains("island-select-option")
-      );
-    }
-    options.forEach((option, index) => {
-      const item = menuItems[index];
-      item.__islandOptionIndex = index;
-      item.textContent = option.textContent;
-      item.title = option.title || option.textContent;
-      item.disabled = Boolean(option.disabled);
-      item.classList.toggle("is-selected", index === selectedIndex);
-      item.setAttribute("aria-selected", index === selectedIndex ? "true" : "false");
-    });
+  if (optionsChanged) control.optionsDirty = true;
+  if (
+    activeIslandSelectControl === control &&
+    !control.root.classList.contains("is-open") &&
+    (control.optionsDirty || control.menuSelection !== selectedOption)
+  ) {
+    refreshIslandMenuOptions(control, selectedOption);
   }
 }
 
@@ -1019,7 +1018,7 @@ function initializeIslandSelects() {
 
     const root = document.createElement("div");
     root.className = `island-select-control island-select-${select.id}`;
-    const trigger = createPaintedButton();
+    const trigger = createPaintedButton(null, { handleKeyboard: false });
     trigger.classList.add("island-select-trigger");
     trigger.setAttribute("aria-label", select.getAttribute("aria-label") || select.id);
     trigger.setAttribute("aria-haspopup", "listbox");
@@ -1034,23 +1033,69 @@ function initializeIslandSelects() {
     root.appendChild(trigger);
     root.appendChild(menu);
     select.parentNode.insertBefore(root, select.nextSibling);
-    const control = { root, trigger, value, menu, select };
+    const morePanel = root.closest("#editorMorePanel");
+    const isRatio = select === elements.aspectRatio;
+    const opensUpward = Boolean(isRatio || morePanel);
+    const control = {
+      root, trigger, value, menu, select, opensUpward,
+      morePanel,
+      moreRow: morePanel ? root.closest(".parameter-row, .auto-repair-controls") : null,
+      outputCard: isRatio ? root.closest(".output-card") : null,
+      coveredPrompt: opensUpward ? document.querySelector("#editorWorkspace .prompt-editor-shell") : null,
+      items: [], optionsDirty: true, menuSelection: null
+    };
     islandSelectControls.set(select, control);
 
+    if (USE_NATIVE_SELECT_MENUS) {
+      root.classList.add("uxp-native-select-mode");
+      trigger.tabIndex = -1;
+      trigger.setAttribute("aria-hidden", "true");
+      root.appendChild(select);
+      const syncNativeLabel = () => refreshIslandSelect(select, false);
+      select.addEventListener("input", syncNativeLabel);
+      select.addEventListener("change", syncNativeLabel);
+    }
+
+    function selectMenuItem(target) {
+      const item = target.nodeType === 3 ? target.parentNode : target;
+      if (item.parentNode === menu && item.classList?.contains("island-select-option")) {
+        selectIslandOption(control, item);
+      }
+    }
+
     root.addEventListener("click", (event) => event.stopPropagation());
-    menu.addEventListener("click", (event) => event.stopPropagation());
+    menu.addEventListener("click", (event) => {
+      event.stopPropagation();
+      selectMenuItem(event.target);
+    });
+    menu.addEventListener("keydown", (event) => {
+      switch (event.key) {
+        case "Enter":
+        case " ":
+          event.preventDefault();
+          if (!event.repeat) selectMenuItem(event.target);
+          break;
+        case "ArrowDown": event.preventDefault(); focusIslandOption(control, "next"); break;
+        case "ArrowUp": event.preventDefault(); focusIslandOption(control, "previous"); break;
+        case "Home": event.preventDefault(); focusIslandOption(control, "first"); break;
+        case "End": event.preventDefault(); focusIslandOption(control, "last"); break;
+        case "Escape": event.preventDefault(); closeIslandSelect(control, true); break;
+        default: break;
+      }
+    });
     trigger.addEventListener("click", () => {
       if (select.disabled) return;
-      if (root.classList.contains("is-open")) closeIslandSelect(control, false);
+      if (activeIslandSelectControl === control) closeIslandSelect(control, false);
       else openIslandSelect(select, control, false);
     });
     trigger.addEventListener("keydown", (event) => {
       if (select.disabled) return;
       if (event.key === "Enter" || event.key === " " || event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
-        if (!root.classList.contains("is-open")) openIslandSelect(select, control, true);
+        if (event.repeat && (event.key === "Enter" || event.key === " ")) return;
+        if (activeIslandSelectControl !== control) openIslandSelect(select, control, true);
         else focusIslandOption(control, event.key === "ArrowUp" ? "previous" : "next");
-      } else if (event.key === "Escape" && root.classList.contains("is-open")) {
+      } else if (event.key === "Escape" && activeIslandSelectControl === control) {
         event.preventDefault();
         closeIslandSelect(control, false);
       }
@@ -1069,6 +1114,7 @@ function sanitizeMessage(value) {
   if (state.apiKey) message = message.split(state.apiKey).join("[已隐藏]");
   if (state.promptOptimizerApiKey) message = message.split(state.promptOptimizerApiKey).join("[已隐藏]");
   message = message.replace(/katu-sk-[A-Za-z0-9_-]+/gi, "[已隐藏的 API Key]");
+  message = message.replace(/\bsk-[A-Za-z0-9_-]{16,}\b/gi, "[已隐藏的 API Key]");
   message = message.replace(/\bark-[A-Za-z0-9_-]{24,}\b/gi, "[已隐藏的方舟 API Key]");
   message = message.replace(/Bearer\s+[A-Za-z0-9._~+/=-]+/gi, "Bearer [已隐藏]");
   return message.replace(/\s+/g, " ").trim().slice(0, 360);
@@ -1279,31 +1325,32 @@ function formatModelBytes(value) {
     : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-async function pollLocalModelProgress() {
+async function pollLocalModelProgress(lastUpdatedAt) {
   try {
     if (!modelProgressFolder) modelProgressFolder = await localFileSystem.getDataFolder();
     const file = await modelProgressFolder.getEntry(MODEL_PROGRESS_FILE);
     const payload = JSON.parse(String(await file.read({ format: formats.utf8 }) || "{}"));
     if (payload.protocol !== "jx-model-download-progress-v1") return;
     const updatedAt = Number(payload.updatedAt) || 0;
-    if (!updatedAt || Date.now() - updatedAt > 180000) return;
+    if (!updatedAt || Date.now() - updatedAt >= MODEL_PROGRESS_STALE_MS || pluginDestroyed) return 0;
+    if (updatedAt === lastUpdatedAt) return updatedAt;
     if (payload.stage === "complete") {
       if (lastModelProgressStage && lastModelProgressStage !== "complete") {
         setStatus("success", "本地模型已就绪", "自动框选模型检查完成", STATUS_HIDE_DELAY_MS);
       }
       lastModelProgressStage = "complete";
-      return;
+      return 0;
     }
     if (payload.stage === "error") {
       const message = String(payload.message || "未知错误").slice(0, 240);
       setStatus("warning", "本地模型下载失败", message, 0);
       lastModelProgressStage = "error";
-      return;
+      return 0;
     }
     if (payload.stage === "checking") {
       setStatus("working", "正在检查本地识别模型", "检查模型文件完整性", 0);
       lastModelProgressStage = payload.stage;
-      return;
+      return updatedAt;
     }
     const modelName = String(payload.model || "");
     const displayName = modelName === "fashionclip.onnx" ? "FashionCLIP" : "服装分割模型";
@@ -1315,6 +1362,7 @@ async function pollLocalModelProgress() {
     else if (payload.message) detail += ` · ${String(payload.message).slice(0, 80)}`;
     setStatus("working", `正在下载${displayName}`, detail, 0);
     lastModelProgressStage = payload.stage;
+    return updatedAt;
   } catch (error) {
     const name = String(error && error.name || "");
     if (name !== "NotFoundError" && !/not found|does not exist/i.test(String(error && error.message || ""))) {
@@ -1323,13 +1371,29 @@ async function pollLocalModelProgress() {
   }
 }
 
+function stopLocalModelProgressPolling() {
+  if (modelProgressPollTimer !== null) clearTimeout(modelProgressPollTimer);
+  modelProgressPollTimer = null;
+}
+
 function startLocalModelProgressPolling() {
-  if (modelProgressPollTimer !== null) clearInterval(modelProgressPollTimer);
-  modelProgressFolder = null;
-  modelProgressPollTimer = setInterval(() => {
-    pollLocalModelProgress().catch((error) => console.warn("读取本地模型下载进度失败", error));
-  }, MODEL_PROGRESS_POLL_MS);
-  pollLocalModelProgress().catch((error) => console.warn("读取本地模型下载进度失败", error));
+  stopLocalModelProgressPolling();
+  let lastActivityAt = Date.now();
+  let lastUpdatedAt;
+  async function tick() {
+    modelProgressPollTimer = null;
+    if (pluginDestroyed) return;
+    const updatedAt = await pollLocalModelProgress(lastUpdatedAt);
+    if (updatedAt === 0 || pluginDestroyed) return;
+    if (updatedAt) {
+      lastUpdatedAt = updatedAt;
+      lastActivityAt = Math.max(lastActivityAt, updatedAt);
+    }
+    if (Date.now() - lastActivityAt < MODEL_PROGRESS_STALE_MS) {
+      modelProgressPollTimer = setTimeout(tick, MODEL_PROGRESS_POLL_MS);
+    }
+  }
+  tick();
 }
 
 async function launchPluginUpdater() {
@@ -1433,13 +1497,6 @@ function updateControls() {
   const operationBusy = state.preparingJob || state.capturing || state.inserting || state.loadingPersistentHistory || state.paletteProcessing || state.installingUpdate;
   const busy = operationBusy || state.promptOptimizing || Boolean(state.promptOptimizationReview);
   const promptBusy = state.inserting || state.loadingPersistentHistory || state.paletteProcessing || state.installingUpdate || state.promptOptimizing || Boolean(state.promptOptimizationReview);
-  Array.from(elements.referenceList && elements.referenceList.querySelectorAll(".reference-thumb") || []).forEach((node) => {
-    // UXP's native HTML5 drop event is unreliable. Reordering is handled by
-    // the mouse drag fallback in bindEvents instead.
-    node.setAttribute("draggable", "false");
-    const image = node.querySelector(".reference-thumb-image");
-    if (image) image.setAttribute("draggable", "false");
-  });
   const full = state.references.length >= MAX_REFERENCES;
   const outfitFull = outfitReferencePool().length >= MAX_OUTFIT_REFERENCES;
   const productFull = productReferencePool().length >= MAX_PRODUCT_REFERENCES;
@@ -1561,8 +1618,20 @@ function updatePromptCount() {
     setPromptSelection(Math.min(selection.start, prompt.length), Math.min(selection.end, prompt.length));
   }
   elements.promptCount.textContent = `${prompt.length} / 20000 · Ctrl+Enter 运行`;
-  updateFavoriteButton();
-  updateControls();
+  updateFavoriteButton(prompt);
+
+  // Typing is a hot path: do not rescan references, outfit/product controls,
+  // or resynchronize every custom select for each character.
+  const promptBusy = state.inserting || state.loadingPersistentHistory || state.paletteProcessing ||
+    state.installingUpdate || state.promptOptimizing || Boolean(state.promptOptimizationReview);
+  if (elements.favoritePrompt) elements.favoritePrompt.disabled = promptBusy || !prompt.trim();
+  if (elements.editorClear) {
+    const operationBusy = state.preparingJob || state.capturing || state.inserting ||
+      state.loadingPersistentHistory || state.paletteProcessing || state.installingUpdate ||
+      state.promptOptimizing || Boolean(state.promptOptimizationReview);
+    elements.editorClear.disabled = operationBusy || state.generationJobs.length > 0 ||
+      (!state.references.length && !prompt);
+  }
 }
 
 function normalizePromptList(value, limit) {
@@ -1611,14 +1680,22 @@ function renderPromptLibrary() {
   updateFavoriteButton();
 }
 
-function updateFavoriteButton() {
+function updateFavoriteButton(promptValue = getPromptValue()) {
   if (!elements.favoritePrompt || !elements.prompt) return;
-  const prompt = getPromptValue().trim();
+  const prompt = String(promptValue || "").trim();
   const saved = Boolean(prompt) && state.favoritePrompts.includes(prompt);
-  elements.favoritePrompt.querySelector(".favorite-heart").textContent = saved ? "\u2665" : "\u2661";
-  elements.favoritePrompt.setAttribute("aria-pressed", String(saved));
-  elements.favoritePrompt.title = saved ? "取消收藏" : "收藏提示词";
-  elements.favoritePrompt.classList.toggle("is-saved", saved);
+  const heart = elements.favoritePrompt.querySelector(".favorite-heart");
+  const heartText = saved ? "\u2665" : "\u2661";
+  if (heart && heart.textContent !== heartText) heart.textContent = heartText;
+  const pressed = String(saved);
+  if (elements.favoritePrompt.getAttribute("aria-pressed") !== pressed) {
+    elements.favoritePrompt.setAttribute("aria-pressed", pressed);
+  }
+  const title = saved ? "取消收藏" : "收藏提示词";
+  if (elements.favoritePrompt.title !== title) elements.favoritePrompt.title = title;
+  if (elements.favoritePrompt.classList.contains("is-saved") !== saved) {
+    elements.favoritePrompt.classList.toggle("is-saved", saved);
+  }
 }
 
 function toggleFavoritePrompt() {
@@ -2152,10 +2229,11 @@ function syncResultHistoryTileLayout(fallbackTileSize = referenceTileSize) {
   }
 
   const columnCount = 4;
+  const tileGap = 2;
   // clientWidth includes the history area's inner border/padding. Reserve
   // enough room for both edges so the fourth tile never wraps unexpectedly.
-  const horizontalPadding = 8;
-  const totalGap = 4 * (columnCount - 1);
+  const horizontalPadding = 4;
+  const totalGap = tileGap * (columnCount - 1);
   const measuredSize = containerWidth > horizontalPadding + totalGap
     ? Math.floor((containerWidth - horizontalPadding - totalGap) / columnCount)
     : 0;
@@ -2168,13 +2246,12 @@ function syncResultHistoryTileLayout(fallbackTileSize = referenceTileSize) {
     item.style.width = widthValue;
     item.style.height = heightValue;
     item.style.flexBasis = widthValue;
-    item.style.marginRight = (index + 1) % columnCount === 0 ? "0px" : "4px";
-    item.style.marginBottom = "4px";
+    item.style.setProperty("margin-right", (index + 1) % columnCount === 0 ? "0px" : `${tileGap}px`, "important");
+    item.style.setProperty("margin-bottom", `${tileGap}px`, "important");
   });
 
-  // Pagination stays below the single visible row; reserve the remaining
-  // history area for the portrait 3:4 thumbnails.
-  const historyHeight = tileHeight + 10;
+  // Keep the tile's two-pixel bottom margin and two-pixel history inset.
+  const historyHeight = tileHeight + 4;
   elements.resultHistory.style.height = `${historyHeight}px`;
   elements.resultHistory.style.minHeight = `${historyHeight}px`;
   elements.resultHistory.style.maxHeight = `${historyHeight}px`;
@@ -2399,17 +2476,21 @@ function toggleReferenceSourceMenu() {
 
 function closeOutfitMaterialMenu(tile) {
   if (!tile) return;
+  if (activeOutfitMaterialTile === tile) activeOutfitMaterialTile = null;
   const menu = tile.querySelector(".outfit-material-menu");
   const trigger = tile.querySelector(".outfit-material-add");
+  const alreadyClosed = !tile.classList.contains("is-menu-open") &&
+    (!menu || menu.classList.contains("is-menu-hidden")) &&
+    (!trigger || trigger.getAttribute("aria-expanded") !== "true");
+  if (alreadyClosed) return;
   if (menu) menu.classList.add("is-menu-hidden");
   tile.classList.remove("is-menu-open");
   if (trigger) trigger.setAttribute("aria-expanded", "false");
 }
 
 function closeOutfitMaterialMenus(exceptTile = null) {
-  Array.from(document.querySelectorAll(".outfit-material-tile") || []).forEach((tile) => {
-    if (tile !== exceptTile) closeOutfitMaterialMenu(tile);
-  });
+  const active = activeOutfitMaterialTile;
+  if (active && active !== exceptTile) closeOutfitMaterialMenu(active);
 }
 
 function outfitReferencePool() {
@@ -2510,6 +2591,7 @@ function toggleOutfitMaterialMenu(tile) {
   menu.classList.remove("is-menu-hidden");
   tile.classList.add("is-menu-open");
   trigger.setAttribute("aria-expanded", "true");
+  activeOutfitMaterialTile = tile;
 }
 
 function outfitTargetReference() {
@@ -3018,14 +3100,16 @@ function renderProductWorkspace() {
 }
 
 function closeProductReferenceMenus(except) {
-  [
-    [elements.productMainReferenceMenu, elements.productMainReferenceAdd],
-    [elements.productSceneReferenceMenu, elements.productSceneReferenceAdd]
-  ].forEach(([menu, trigger]) => {
-    if (!menu || menu === except) return;
-    menu.classList.add("is-menu-hidden");
-    if (trigger) trigger.setAttribute("aria-expanded", "false");
-  });
+  const menu = activeProductReferenceMenu;
+  if (!menu || menu === except) return;
+  const trigger = menu === elements.productSceneReferenceMenu
+    ? elements.productSceneReferenceAdd
+    : elements.productMainReferenceAdd;
+  if (!menu.classList.contains("is-menu-hidden")) menu.classList.add("is-menu-hidden");
+  if (trigger && trigger.getAttribute("aria-expanded") !== "false") {
+    trigger.setAttribute("aria-expanded", "false");
+  }
+  activeProductReferenceMenu = null;
 }
 
 function toggleProductReferenceMenu(role) {
@@ -3036,6 +3120,7 @@ function toggleProductReferenceMenu(role) {
   closeProductReferenceMenus(menu);
   menu.classList.toggle("is-menu-hidden", !willOpen);
   trigger.setAttribute("aria-expanded", willOpen ? "true" : "false");
+  activeProductReferenceMenu = willOpen ? menu : null;
 }
 
 async function removeProductReference(role, reportStatus = true) {
@@ -3495,7 +3580,7 @@ function syncSettingsWorkspace() {
   elements.settingsApiState.classList.toggle("is-ready", Boolean(state.apiKey));
   if (elements.settingsPromptOptimizerKey) {
     elements.settingsPromptOptimizerKey.value = "";
-    elements.settingsPromptOptimizerKey.placeholder = state.promptOptimizerApiKey ? "已保存；输入新密钥可替换" : "输入 Veinac API Key";
+    elements.settingsPromptOptimizerKey.placeholder = state.promptOptimizerApiKey ? "已保存；输入新密钥可替换" : "输入 CodeKey API Key";
     elements.settingsPromptOptimizerKeyState.textContent = state.promptOptimizerApiKey ? "已保存" : "未设置";
     elements.settingsPromptOptimizerKeyState.classList.toggle("is-ready", Boolean(state.promptOptimizerApiKey));
   }
@@ -4250,6 +4335,8 @@ function automaticRepairRatio(snapshot) {
   if (!bounds) return "";
   const { width, height } = bounds;
   if (width === height && width > 0) return "1:1";
+  if (width > 0 && width * 16 === height * 9) return "9:16";
+  if (width > 0 && width * 3 === height * 2) return "2:3";
   if (width > 0 && width * 4 === height * 3) return "3:4";
   if (height > 0 && width * 3 === height * 4) return "4:3";
   return "";
@@ -4552,7 +4639,6 @@ async function refreshLivePricing(reason) {
     state.pricing.prices = { "1K": VOLC_PRICES["1K"], "1.5K": VOLC_PRICES["1.5K"], "2K": VOLC_PRICES["2K"], "4K": null };
     state.pricing.enabled = { "1K": true, "1.5K": true, "2K": true, "4K": false };
     renderPricing();
-    updateControls();
     return { ok: true, volc: true, model: modelAtStart };
   }
   if (pricingRequest) {
@@ -4565,8 +4651,6 @@ async function refreshLivePricing(reason) {
     return await refreshLivePricing(reason);
   }
   state.pricing.checking = true;
-  renderPricing();
-  updateControls();
 
   const requestPromise = (async () => {
     try {
@@ -4625,8 +4709,20 @@ async function refreshLivePricing(reason) {
     if (pricingRequest && pricingRequest.promise === requestPromise) pricingRequest = null;
     state.pricing.checking = false;
     renderPricing();
-    updateControls();
   }
+}
+
+function refreshLivePricingAfterPaint(reason) {
+  return new Promise((resolve, reject) => {
+    const start = () => setTimeout(() => {
+      refreshLivePricing(reason).then(resolve, reject);
+    }, 0);
+    if (typeof window.requestAnimationFrame === "function") {
+      window.requestAnimationFrame(start);
+    } else {
+      start();
+    }
+  });
 }
 
 function pricingRunConfirmationKey() {
@@ -4716,8 +4812,9 @@ function setResolvedDimensionsText(text) {
   if (elements.resolvedDimensions) elements.resolvedDimensions.textContent = String(text || "");
 }
 
-function updateResolvedSize() {
-  renderPricing();
+function updateResolvedSize(skipPricingOptions = false) {
+  if (skipPricingOptions) renderBudgetSummary();
+  else renderPricing();
   const model = getSelectedModelConfig();
   const basis = outputBasis();
   const modelOutfitEnabled = state.activeWorkspace === "outfit" && state.activeCreativeTool === "outfit";
@@ -4936,6 +5033,14 @@ function syncMaskFeatherSetting() {
   if (elements.maskFeatherControl) {
     elements.maskFeatherControl.title = `羽化蒙版：${radius}px，可在设置中修改`;
   }
+}
+
+function scheduleSettingsSave(delayMs = 180) {
+  if (settingsSaveTimer !== null) clearTimeout(settingsSaveTimer);
+  settingsSaveTimer = setTimeout(() => {
+    settingsSaveTimer = null;
+    saveSettings();
+  }, delayMs);
 }
 
 function saveSettings() {
@@ -5445,14 +5550,9 @@ async function deserializeTaskArchive(folder, value, result) {
       const reference = archivedReferenceDescriptor(storedReference, resultSnapshot);
       if (!reference) continue;
       const fileName = safeStorageFileName(storedReference && storedReference.fileName);
-      const file = await getFolderEntrySafely(folder, fileName);
-      if (file) {
-        reference.file = file;
-        reference.persistentTaskFile = file;
+      if (fileName) {
         reference.persistentTaskFileName = fileName;
-        reference.requiresRecapture = false;
         reference.preserveFile = true;
-        await createReferencePreview(reference);
       }
       references.push(reference);
     }
@@ -5493,6 +5593,23 @@ async function deserializeTaskArchive(folder, value, result) {
     historyOwners: 0,
     reconstructed: true
   };
+}
+
+async function hydrateTaskArchiveReferences(taskArchive) {
+  if (!taskArchive || !Array.isArray(taskArchive.references)) return;
+  const pending = taskArchive.references.filter((reference) => (
+    reference && !reference.file && !reference.released && reference.persistentTaskFileName
+  ));
+  if (!pending.length) return;
+  const folder = await getPersistentHistoryFolder();
+  await Promise.all(pending.map(async (reference) => {
+    const file = await getFolderEntrySafely(folder, reference.persistentTaskFileName);
+    if (!file) return;
+    reference.file = file;
+    reference.persistentTaskFile = file;
+    reference.requiresRecapture = false;
+    reference.preserveFile = true;
+  }));
 }
 
 function ensureResultTaskArchive(result) {
@@ -5855,6 +5972,14 @@ async function loadPersistentHistoryState() {
 
     const loadedResults = [];
     const resultRecords = Array.isArray(index.results) ? index.results.slice(0, MAX_RESULTS) : [];
+    const initiallyVisibleResultIds = new Set(
+      resultRecords
+        .slice()
+        .sort((left, right) => (Date.parse(right && right.createdAt) || 0) - (Date.parse(left && left.createdAt) || 0))
+        .slice(0, RESULT_HISTORY_PAGE_SIZE)
+        .map((record) => String(record && record.id || ""))
+        .filter(Boolean)
+    );
     for (const record of resultRecords) {
       const fileName = safeStorageFileName(record && record.fileName);
       const file = await getFolderEntrySafely(folder, fileName);
@@ -5864,17 +5989,64 @@ async function loadPersistentHistoryState() {
       }
       let buffer = null;
       let detected = null;
+      let byteLength = 0;
+      const storedMime = String(record.mime || "");
+      const storedExtension = String(record.extension || "").toLowerCase();
+      const storedByteLength = Number(record.byteLength) || 0;
+      const storedWidth = Number(record.width) || 0;
+      const storedHeight = Number(record.height) || 0;
+      const storedFingerprint = String(record.imageFingerprint || "");
+      const storedImageMetadataValid = (
+        ((storedMime === "image/png" && storedExtension === "png") ||
+          (storedMime === "image/jpeg" && storedExtension === "jpg") ||
+          (storedMime === "image/webp" && storedExtension === "webp")) &&
+        storedByteLength > 0 && storedByteLength <= API_CONFIG.maxImageBytes &&
+        Number.isInteger(storedWidth) && storedWidth > 0 &&
+        Number.isInteger(storedHeight) && storedHeight > 0 &&
+        storedWidth * storedHeight <= API_CONFIG.maxOutputPixels &&
+        storedFingerprint.startsWith(`${storedByteLength}:`)
+      );
+      const needsInitialImageValidation = initiallyVisibleResultIds.has(String(record.id || ""));
+      let measuredByteLength = 0;
       try {
-        buffer = exactArrayBuffer(await file.read({ format: formats.binary }));
-        detected = detectImageType(buffer);
-        if (!buffer.byteLength || detected.width * detected.height > API_CONFIG.maxOutputPixels) {
-          throw new Error("本地历史图片无效");
+        const fileMetadata = await file.getMetadata();
+        measuredByteLength = Number(fileMetadata && fileMetadata.size) || 0;
+      } catch (_) {
+        // File metadata is optional on older UXP builds; the index values
+        // remain usable, and visible images are still verified below.
+      }
+      const storedFileSizeMismatch = Boolean(
+        measuredByteLength > 0 && storedByteLength > 0 && measuredByteLength !== storedByteLength
+      );
+      try {
+        if (storedImageMetadataValid && !needsInitialImageValidation && !storedFileSizeMismatch) {
+          // The history index already stores verified image metadata. Keep
+          // off-page results file-backed instead of reading every full image
+          // into the UXP runtime during panel startup.
+          detected = {
+            mime: storedMime,
+            extension: storedExtension,
+            width: storedWidth,
+            height: storedHeight
+          };
+          byteLength = storedByteLength;
+        } else {
+          buffer = exactArrayBuffer(await file.read({ format: formats.binary }));
+          detected = detectImageType(buffer);
+          byteLength = buffer.byteLength;
+          if (!byteLength || byteLength > API_CONFIG.maxImageBytes ||
+              detected.width * detected.height > API_CONFIG.maxOutputPixels) {
+            throw new Error("本地历史图片无效");
+          }
+          if (!storedImageMetadataValid || storedFileSizeMismatch) needsCleanup = true;
         }
       } catch (_) {
         await safeDelete(file);
         needsCleanup = true;
         continue;
       }
+      const imageFingerprint = storedFingerprint || (buffer ? imageBufferFingerprint(buffer) : "");
+      buffer = null;
       const loadedSnapshot = await loadSerializedSnapshot(folder, record.snapshot);
       if (!loadedSnapshot.snapshot) {
         await safeDelete(file);
@@ -5891,7 +6063,7 @@ async function loadPersistentHistoryState() {
         previewUrl: null,
         mime: detected.mime,
         extension: detected.extension,
-        byteLength: buffer.byteLength,
+        byteLength,
         width: detected.width,
         height: detected.height,
         count: Number(record.count) || 1,
@@ -5902,7 +6074,7 @@ async function loadPersistentHistoryState() {
         prompt: String(record.prompt || "").slice(0, 20000),
         requestPrompt: String(record.requestPrompt || record.prompt || "").slice(0, 20000),
         taskArchive: null,
-        imageFingerprint: String(record.imageFingerprint || imageBufferFingerprint(buffer)),
+        imageFingerprint,
         recoveredFromHistory: Boolean(record.recoveredFromHistory),
         historyRecordKey: String(record.historyRecordKey || ""),
         sourceJobId: String(record.sourceJobId || ""),
@@ -6668,6 +6840,10 @@ function setImageSource(imageElement, item) {
   const sources = [];
   if (previewSource) sources.push(previewSource);
   if (fileSource && fileSource !== previewSource) sources.push(fileSource);
+  const currentSource = imageElement.getAttribute("src");
+  if (sources.length && currentSource === sources[0] && imageElement.__resultSourceToken) {
+    return true;
+  }
   const token = {};
   imageElement.__resultSourceToken = token;
   imageElement.removeAttribute("src");
@@ -6872,6 +7048,7 @@ function applyResultStageView() {
 }
 
 function resetResultStageView() {
+  stopResultStagePanListeners();
   resultStageZoom = 1;
   resultStageOffsetX = 0;
   resultStageOffsetY = 0;
@@ -6907,6 +7084,9 @@ function beginResultStagePan(event) {
   if (event && typeof event.preventDefault === "function") event.preventDefault();
   if (resultStageZoom <= 1) return;
   resultStageDragging = true;
+  document.addEventListener("mousemove", moveResultStagePan);
+  document.addEventListener("mouseup", endResultStagePan);
+  window.addEventListener("blur", endResultStagePan);
   resultStageDragMoved = false;
   resultStageDragStartX = Number(event.clientX) || 0;
   resultStageDragStartY = Number(event.clientY) || 0;
@@ -6928,8 +7108,16 @@ function moveResultStagePan(event) {
   if (event && typeof event.preventDefault === "function") event.preventDefault();
 }
 
+function stopResultStagePanListeners() {
+  if (!resultStageDragging) return;
+  document.removeEventListener("mousemove", moveResultStagePan);
+  document.removeEventListener("mouseup", endResultStagePan);
+  window.removeEventListener("blur", endResultStagePan);
+}
+
 function endResultStagePan() {
   if (!resultStageDragging) return;
+  stopResultStagePanListeners();
   resultStageDragging = false;
   resultStageSuppressClickUntil = resultStageDragMoved ? Date.now() + 250 : 0;
   applyResultStageView();
@@ -6950,6 +7138,9 @@ function beginResultPreviewPan(event) {
   if (Number.isFinite(button) && button !== 0) return;
   if (!elements.resultPreviewViewport.classList.contains("is-zoomed")) return;
   resultPreviewDragging = true;
+  document.addEventListener("mousemove", moveResultPreviewPan);
+  document.addEventListener("mouseup", endResultPreviewPan);
+  window.addEventListener("blur", endResultPreviewPan);
   resultPreviewDragStartX = Number(event.clientX) || 0;
   resultPreviewDragStartY = Number(event.clientY) || 0;
   resultPreviewDragScrollLeft = Number(elements.resultPreviewViewport.scrollLeft) || 0;
@@ -6968,6 +7159,10 @@ function moveResultPreviewPan(event) {
 }
 
 function endResultPreviewPan() {
+  if (!resultPreviewDragging) return;
+  document.removeEventListener("mousemove", moveResultPreviewPan);
+  document.removeEventListener("mouseup", endResultPreviewPan);
+  window.removeEventListener("blur", endResultPreviewPan);
   resultPreviewDragging = false;
   elements.resultPreviewViewport.classList.remove("is-panning");
 }
@@ -7431,14 +7626,6 @@ function createResultHistoryItem(result) {
   item.setAttribute("data-result-id", result.id);
   item.setAttribute("role", "button");
   item.setAttribute("tabindex", "0");
-  item.addEventListener("click", (event) => {
-    if (event.target.closest && event.target.closest(".history-remove, .history-text-action")) return;
-    const wasSelected = item.classList.contains("is-selected");
-    Array.from(elements.resultHistory.children || []).forEach((child) => {
-      if (child.classList && child.classList.contains("result-history-item")) child.classList.remove("is-selected");
-    });
-    if (!wasSelected) item.classList.add("is-selected");
-  });
   const image = document.createElement("img");
   image.alt = `生成历史 ${result.sequence}`;
   image.setAttribute("data-result-preview", result.id);
@@ -7932,6 +8119,11 @@ async function fillHistoryTask(resultId) {
     setStatus("error", "无法回溯生成任务", "该历史图没有保存可恢复的任务快照");
     return;
   }
+  try {
+    await hydrateTaskArchiveReferences(taskArchive);
+  } catch (error) {
+    setStatus("warning", "部分历史参考图暂时无法读取", error.message || error);
+  }
   const outfitTask = String(taskArchive.localEditMode || "") === "outfit";
   const productTask = String(taskArchive.localEditMode || "") === "product";
   const expectedReferenceCount = inferredTaskReferenceCount(result, taskArchive);
@@ -8276,10 +8468,12 @@ function hidePromptMentionMenu(clearTrigger = true) {
     promptMentionTriggerExpiresAt = 0;
     promptMentionRetrySequence += 1;
   }
-  elements.promptMentionMenu.classList.add("is-hidden");
-  while (elements.promptMentionMenu.firstChild) {
-    elements.promptMentionMenu.removeChild(elements.promptMentionMenu.firstChild);
-  }
+  const menu = elements.promptMentionMenu;
+  if (!menu) return;
+  const alreadyHidden = menu.classList.contains("is-hidden");
+  if (alreadyHidden && !menu.firstChild) return;
+  menu.classList.add("is-hidden");
+  while (menu.firstChild) menu.removeChild(menu.firstChild);
 }
 
 function schedulePromptMentionRetry() {
@@ -8389,7 +8583,8 @@ function promptMentionOptions() {
 }
 
 function renderPromptMentionMenu() {
-  hidePromptMentionMenu();
+  // The current UXP build keeps prompt mentions disabled. Avoid touching the
+  // menu DOM from keyboard, focus, and selection events on every keystroke.
   return;
   if (!promptHasFocus || isPromptDisabled()) {
     hidePromptMentionMenu();
@@ -11086,7 +11281,7 @@ async function handleOptimizePrompt(options = {}) {
     if (controller.signal.aborted) return;
     elements.promptOptimizationResult.value = optimized;
     state.promptOptimizationReview = { original: originalPrompt, optimized, continueToRun, continueRunOptions };
-    elements.promptOptimizationReview.style.display = "block";
+    elements.promptOptimizationReview.style.display = "flex";
     elements.promptOptimizationReview.classList.remove("is-hidden");
     elements.promptOptimizationReview.setAttribute("aria-hidden", "false");
     elements.promptOptimizationResult.scrollTop = 0;
@@ -11106,7 +11301,7 @@ async function handleOptimizePrompt(options = {}) {
         syncSettingsWorkspace();
       }
       const failureDetail = httpStatus === 403
-        ? "Veinac 已拒绝访问，请检查密钥和模型权限。已保存密钥不会被删除"
+        ? "CodeKey 已拒绝访问，请检查密钥和模型权限。已保存密钥不会被删除"
         : sanitizeMessage(error.message || error);
       setStatus("warning", "提示词优化失败", `${failureDetail}；原提示词没有被替换`);
     }
@@ -13997,11 +14192,8 @@ function bindPromptEditorEvents(editor = elements.prompt) {
     promptHasFocus = true;
     promptSelectionFreezeUntil = 0;
     rememberPromptSelection();
-    recoverPromptMentionTriggerFromValue();
     updatePromptCount();
     promptMentionActiveIndex = 0;
-    renderPromptMentionMenu();
-    schedulePromptMentionRetry();
   });
   editor.addEventListener("change", () => {
     if (editor !== elements.prompt) return;
@@ -14095,7 +14287,11 @@ async function prepareLocalSelectionModels() {
   if (error) throw new Error(error);
 }
 
-async function runLocalAutoSelection(part, references, targetReference) {
+async function runLocalAutoSelection(part, references, targetReference, options = {}) {
+  const extendForReferenceLength = part === "outfit";
+  const firstImageIndex = Number.isInteger(options.firstImageIndex) && options.firstImageIndex >= 2
+    ? options.firstImageIndex
+    : 2;
   const pluginFolder = await localFileSystem.getPluginFolder();
   const helperFolder = await pluginFolder.getEntry("auto-selection");
   const helper = await helperFolder.getEntry("JXAutoSelection");
@@ -14149,14 +14345,15 @@ async function runLocalAutoSelection(part, references, targetReference) {
   const parts = [];
   let garmentAssignments = null;
   if (part === "outfit") {
-    if (!references.length) throw new Error("请按顺序添加目标模特图和至少一张服装单品参考图");
+    if (!references.length) throw new Error("请按顺序添加目标模特图和至少一张服装或头部参考图");
     for (let i = 0; i < references.length; i++) {
-      setStatus("working", "正在识别服装参考图", `图${i + 2} · ${i + 1} / ${references.length}`);
-      parts.push(await client.classify(await encodeAutoSelectionReference(references[i])));
+      setStatus("working", "正在识别服装或头部参考图", `图${firstImageIndex + i} · ${i + 1} / ${references.length}`);
+      const hintedPart = options.referencePartHints && options.referencePartHints[i];
+      parts.push(hintedPart || await client.classifyOutfitReference(await encodeAutoSelectionReference(references[i])));
     }
-    garmentAssignments = resolveGarmentAssignments(parts);
+    garmentAssignments = resolveGarmentAssignments(parts, firstImageIndex);
     part = garmentAssignments.map((assignment) => assignment.part);
-    setStatus("working", "正在框选目标服装", garmentAssignments.map((assignment) => PART_LABELS[assignment.part]).join("、"));
+    setStatus("working", "正在框选目标部位", garmentAssignments.map((assignment) => PART_LABELS[assignment.part]).join("、"));
   } else if (part === "auto") {
     for (let i = 0; i < references.length; i++) {
       setStatus("working", "正在识别参考图类别", (i + 1) + " / " + references.length);
@@ -14166,6 +14363,9 @@ async function runLocalAutoSelection(part, references, targetReference) {
     if (part === "head") matchedHeadReferences = references.filter((_, index) => parts[index] === "head");
     setStatus("working", "正在框选" + PART_LABELS[part], "已根据参考图确认修图部位");
   }
+  const extendUpperToLegs = Boolean(garmentAssignments &&
+    garmentAssignments.some((assignment) => assignment.part === "upper") &&
+    (options.longOuterwearHints || []).some(Boolean));
   const translate = (bounds) => ({ ...bounds,
     left: bounds.left + sourceBounds.left, right: bounds.right + sourceBounds.left,
     top: bounds.top + sourceBounds.top, bottom: bounds.bottom + sourceBounds.top });
@@ -14187,7 +14387,8 @@ async function runLocalAutoSelection(part, references, targetReference) {
     }
     return { garments, source, validateSource };
   }
-  const result = await client.detect(preview.image, sourceBounds.width, sourceBounds.height, part);
+  const result = await client.detect(preview.image, sourceBounds.width, sourceBounds.height, part,
+    { extendForReferenceLength, extendUpperToLegs });
   if (garmentAssignments) result.assignments = garmentAssignments;
   result.bounds = translate(result.bounds);
   result.target = translate(result.target);
@@ -14197,6 +14398,10 @@ async function runLocalAutoSelection(part, references, targetReference) {
     await validateSource(document);
     await document.selection.selectRectangle({ top: result.bounds.top, left: result.bounds.left,
       bottom: result.bounds.bottom, right: result.bounds.right }, constants.SelectionType.REPLACE);
+    if (sourceLayerId != null) {
+      const sourceLayer = findLayerById(document.layers, sourceLayerId);
+      if (sourceLayer) sourceLayer.visible = true;
+    }
     for (const [index, referencePart] of parts.entries()) {
       const label = REPAIR_LAYER_LABELS[referencePart];
       const reference = references[index];
@@ -14214,6 +14419,18 @@ async function runLocalAutoSelection(part, references, targetReference) {
       } catch (error) {
         console.warn("无法重命名参考图层", error);
       }
+    }
+    const hiddenLayerIds = new Set();
+    for (const reference of state.references.slice(1)) {
+      const snapshot = reference && reference.snapshot;
+      if (!reference || reference.mode !== "layer" || !snapshot || snapshot.layerId == null ||
+          Number(snapshot.documentId) !== Number(source.documentId) ||
+          (sourceLayerId != null && Number(snapshot.layerId) === sourceLayerId)) continue;
+      const layerId = Number(snapshot.layerId);
+      if (hiddenLayerIds.has(layerId)) continue;
+      hiddenLayerIds.add(layerId);
+      const layer = findLayerById(document.layers, layerId);
+      if (layer) layer.visible = false;
     }
   }, { commandName: "建立自动识别选区" });
   if (!String(getPromptValue()).trim()) { setPromptValue(defaultRepairPrompt(result.part)); updatePromptCount(); }
@@ -14347,6 +14564,28 @@ async function handleAutomaticOutfitSetup() {
   const first = state.references[0];
   const garmentReferences = state.references.slice(1).filter((reference) => reference && reference.file && !reference.released);
   if (!first || !first.file || !first.snapshot || !garmentReferences.length) return;
+  const activeDocument = app.activeDocument;
+  const activeLayer = activeDocument && activeDocument.activeLayers && activeDocument.activeLayers[0];
+  const focusedReference = activeLayer && garmentReferences.find((reference) => (
+    reference.snapshot && Number(reference.snapshot.documentId) === Number(activeDocument.id) &&
+    Number(reference.snapshot.layerId) === Number(activeLayer.id)
+  ));
+  const referencesToClassify = focusedReference ? [focusedReference] : garmentReferences;
+  const firstImageIndex = focusedReference ? state.references.indexOf(focusedReference) + 1 : 2;
+  const focusedLayerName = focusedReference
+    ? [activeLayer && activeLayer.name, focusedReference.layerName, focusedReference.snapshot && focusedReference.snapshot.layerName]
+      .filter(Boolean).join(" ")
+    : "";
+  const longOuterwearHints = referencesToClassify.map((reference) => {
+    const names = [reference.file && reference.file.name, reference.layerName,
+      reference.snapshot && reference.snapshot.layerName].filter(Boolean).join(" ");
+    return /大衣|风衣|长款|长外套|中长款|过膝|长袍|斗篷|派克服|long[\s_-]*coat|overcoat|trench|parka/i.test(names);
+  });
+  let focusedPartHint = "";
+  if (/头部|人脸|脸部|head|face/i.test(focusedLayerName)) focusedPartHint = "head";
+  else if (/下装|裤子|裙子|bottom|pants/i.test(focusedLayerName)) focusedPartHint = "lower";
+  else if (/连衣裙|dress/i.test(focusedLayerName)) focusedPartHint = "dress";
+  else if (/上装|上衣|外套|大衣|top|coat/i.test(focusedLayerName)) focusedPartHint = "upper";
   const signature = currentAutoOutfitSetupSignature();
   if (!signature || signature === autoOutfitSetupSignature) return;
   if (!app.documents.length) {
@@ -14366,9 +14605,17 @@ async function handleAutomaticOutfitSetup() {
   state.capturing = true;
   updateControls();
   try {
-    setStatus("working", "正在自动识别服装", "依次分析图二及后续单品图，在图一原图上框选对应服装");
-    const detected = await runLocalAutoSelection("outfit", garmentReferences, first);
-    const prompt = garmentReplacementPrompt(detected.assignments);
+    setStatus("working", "正在自动识别参考部位", focusedReference
+      ? `按当前选中的参考图层识别图${firstImageIndex}并框选对应部位`
+      : "依次分析图二及后续参考图，在图一原图上框选对应头部或服装");
+    const detected = await runLocalAutoSelection("outfit", referencesToClassify, first, {
+      firstImageIndex,
+      referencePartHints: focusedPartHint ? [focusedPartHint] : [],
+      longOuterwearHints
+    });
+    const prompt = garmentReplacementPrompt(detected.assignments, {
+      replacedWholeDress: detected.replacedWholeDress
+    });
     const captured = await captureSource("selection", {
       batchManaged: true,
       silentStatus: true,
@@ -14377,9 +14624,12 @@ async function handleAutomaticOutfitSetup() {
       validateSource: detected.validateSource,
       replaceReference: first,
       forceAsTarget: true,
-      autoSelection: { part: "clothes", autoInsert: false }
+      autoSelection: {
+        part: detected.assignments.length === 1 ? detected.assignments[0].part : "clothes",
+        autoInsert: false
+      }
     });
-    if (!captured) throw new Error("无法截取完整服装选区，请确认图一对应的 Photoshop 原图仍打开");
+    if (!captured) throw new Error("无法截取完整选区，请确认图一对应的 Photoshop 原图仍打开");
     elements.precisionPlacement.checked = true;
     elements.maskFeatherEnabled.checked = true;
     elements.aspectRatio.value = "auto";
@@ -14393,7 +14643,7 @@ async function handleAutomaticOutfitSetup() {
       const refs = assignment.referenceIndexes.map((index) => `图${["一", "二", "三", "四", "五", "六"][index - 1] || index}`).join("、");
       return `${PART_LABELS[assignment.part]}←${refs}`;
     }).join("；");
-    setStatus("success", "服装已自动识别并框选", `${mapping}。替换提示词已填入；检查后点击“运行”生成，不会自动扣费`);
+    setStatus("success", "参考部位已自动识别并框选", `${mapping}。替换提示词已填入；检查后点击“运行”生成，不会自动扣费`);
   } catch (error) {
     setStatus("error", "服装参考图识别失败", error.message || error);
   } finally {
@@ -14445,10 +14695,244 @@ async function automaticallyInsertRepair(result) {
   return await operation;
 }
 
+function installButtonHoverFeedback() {
+  const hoverBackgrounds = {
+    run: "linear-gradient(180deg, #63e6dc 0%, #42d9cd 100%)",
+    editorClear: "linear-gradient(180deg, #fffaf1 0%, #fff0d9 100%)",
+    insert: "linear-gradient(180deg, #c2edc3 0%, #a6e4aa 100%)",
+    autoRepairExtractClothes: "linear-gradient(180deg, #fff7cf 0%, #ffe796 100%)",
+    favoritePrompt: "#d8f1df",
+    layerSelectionControl: "#d8f1df",
+    maskFeatherControl: "#d8f1df",
+    precisionPlacementToggle: "#d8f1df",
+    optimizePromptToggle: "#d8f1df",
+    referenceFromSelection: "#d8f1df",
+    referenceFromLayer: "#d8f1df",
+    referenceFromLocal: "#d8f1df",
+    referenceQuickLayer: "#c8ead4",
+    referenceQuickSelection: "#c8ead4",
+    referenceQuickClear: "#c8ead4"
+  };
+  const buttonSelector = [
+    'button:not(:disabled)',
+    '[role="button"]:not([aria-disabled="true"])',
+    '[role="option"]:not([aria-disabled="true"])',
+    '[role="menuitem"]:not([aria-disabled="true"])',
+    '[role="radio"]:not([aria-disabled="true"])',
+    '[role="switch"]:not([aria-disabled="true"])',
+    '[role="tab"]:not([aria-disabled="true"])',
+    '[role="checkbox"]:not([aria-disabled="true"])',
+    'input[type="button"]:not(:disabled)',
+    'input[type="submit"]:not(:disabled)',
+    'input[type="reset"]:not(:disabled)',
+    'a[href]',
+    '.island-select-trigger:not([aria-disabled="true"])',
+    '.island-select-option:not([aria-disabled="true"])'
+  ].join(", ");
+  const findButton = (target) => {
+    const element = target && target.nodeType === 3 ? target.parentNode : target;
+    return element && typeof element.closest === "function" ? element.closest(buttonSelector) : null;
+  };
+  const isReferenceSourceButton = (button) => Boolean(
+    button && /^referenceFrom(Selection|Layer|Local)$/.test(String(button.id || ""))
+  );
+  const isCompactToolbarControl = (button) => {
+    if (!button) return false;
+    if (/^(favoritePrompt|layerSelectionControl|maskFeatherControl|precisionPlacementToggle|optimizePromptToggle)$/.test(String(button.id || ""))) {
+      return true;
+    }
+    if (!button.classList || !button.classList.contains("island-select-trigger")) return false;
+    const selectControl = button.closest(".island-select-control");
+    return Boolean(
+      selectControl && (
+        selectControl.closest(".prompt-actions-row") ||
+        selectControl.closest(".parameter-row")
+      )
+    );
+  };
+  const isWorkspaceTabButton = (button) => Boolean(
+    button && button.classList && button.classList.contains("workspace-tab")
+  );
+  const isResultHistoryCard = (button) => Boolean(
+    button && button.classList && button.classList.contains("result-history-item")
+  );
+  const applyHover = (event) => {
+    const button = event.hoverButton || findButton(event.target);
+    if (!button || (event.relatedTarget && button.contains(event.relatedTarget))) return;
+    if (button.classList?.contains("island-select-option") && button.closest(".prompt-library-wide-menu")) return;
+    if (isReferenceSourceButton(button)) return;
+    if (isWorkspaceTabButton(button) || isResultHistoryCard(button)) return;
+    if (button.__hoverBackground !== undefined) return;
+    const isCompactControl = isCompactToolbarControl(button);
+    const isDangerButton = Boolean(button.classList && [
+      "reference-remove", "history-remove", "product-reference-remove", "outfit-material-remove"
+    ].some((className) => button.classList.contains(className)));
+    button.__hoverBackground = button.style.getPropertyValue("background");
+    button.__hoverBackgroundColor = button.style.getPropertyValue("background-color");
+    button.__hoverBackgroundImage = button.style.getPropertyValue("background-image");
+    button.__hoverBoxShadow = button.style.getPropertyValue("box-shadow");
+    button.__hoverBorderRadius = button.style.getPropertyValue("border-radius");
+    button.__hoverBorder = button.style.getPropertyValue("border");
+    const computedRadius = typeof window.getComputedStyle === "function"
+      ? window.getComputedStyle(button).borderRadius
+      : button.__hoverBorderRadius;
+    if (computedRadius) button.style.setProperty("border-radius", computedRadius, "important");
+    button.classList.add("is-hovered");
+    const exactBackground = hoverBackgrounds[String(button.id || "")] ||
+      (isCompactControl ? "#d8f1df" : (isDangerButton ? "#ff202b" : ""));
+    button.style.setProperty("background", exactBackground || "linear-gradient(rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.42))", "important");
+    if (isCompactControl) button.style.setProperty("border", "1px solid #58a879", "important");
+    else if (isDangerButton) button.style.setProperty("border", "0", "important");
+    button.style.setProperty(
+      "box-shadow",
+      isDangerButton
+        ? "0 1px 5px rgba(190, 24, 35, 0.42)"
+        : isCompactControl
+        ? "inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 1px 5px rgba(35, 88, 57, 0.24)"
+        : /^(referenceFrom|referenceQuick)/.test(String(button.id || ""))
+        ? "0 0 0 1px #438b62, 0 1px 5px rgba(35, 88, 57, 0.3)"
+        : "0 0 0 1px rgba(255, 255, 255, 0.8), 0 1px 4px rgba(56, 78, 63, 0.2)",
+      "important"
+    );
+    if (isCompactControl || isDangerButton || /^(referenceFrom|referenceQuick)/.test(String(button.id || ""))) {
+      button.__hoverColor = button.style.getPropertyValue("color");
+      button.style.setProperty("color", isDangerButton ? "#ffffff" : "#205d3c", "important");
+    }
+  };
+  const removeHover = (event) => {
+    const button = event.hoverButton || findButton(event.target);
+    if (!button || (event.relatedTarget && button.contains(event.relatedTarget))) return;
+    if (button.classList?.contains("island-select-option") && button.closest(".prompt-library-wide-menu")) return;
+    if (isReferenceSourceButton(button)) return;
+    if (isWorkspaceTabButton(button) || isResultHistoryCard(button)) return;
+    if (button.__hoverBackground === undefined) return;
+    button.classList.remove("is-hovered");
+    const previousBackground = button.__hoverBackground;
+    if (previousBackground) button.style.setProperty("background", previousBackground);
+    else button.style.removeProperty("background");
+    const previousBackgroundColor = button.__hoverBackgroundColor;
+    if (previousBackgroundColor) button.style.setProperty("background-color", previousBackgroundColor);
+    else button.style.removeProperty("background-color");
+    const previousBackgroundImage = button.__hoverBackgroundImage;
+    if (previousBackgroundImage) button.style.setProperty("background-image", previousBackgroundImage);
+    else button.style.removeProperty("background-image");
+    const previousBoxShadow = button.__hoverBoxShadow;
+    if (previousBoxShadow) button.style.setProperty("box-shadow", previousBoxShadow);
+    else button.style.removeProperty("box-shadow");
+    const previousBorder = button.__hoverBorder;
+    if (previousBorder) button.style.setProperty("border", previousBorder);
+    else button.style.removeProperty("border");
+    if (button.__hoverBorderRadius) button.style.setProperty("border-radius", button.__hoverBorderRadius);
+    else button.style.removeProperty("border-radius");
+    if (button.__hoverColor) button.style.setProperty("color", button.__hoverColor);
+    else button.style.removeProperty("color");
+    delete button.__hoverBackground;
+    delete button.__hoverBackgroundColor;
+    delete button.__hoverBackgroundImage;
+    delete button.__hoverBoxShadow;
+    delete button.__hoverBorder;
+    delete button.__hoverBorderRadius;
+    delete button.__hoverColor;
+  };
+
+  ["pointerover", "mouseover"].forEach((eventName) => {
+    document.addEventListener(eventName, (event) => {
+      applyHover(event);
+    }, true);
+  });
+  ["pointerout", "mouseout"].forEach((eventName) => {
+    document.addEventListener(eventName, (event) => {
+      removeHover(event);
+    }, true);
+  });
+
+  // UXP-patched buttons are divs; bind directly as well as delegating.
+  Array.from(document.querySelectorAll(buttonSelector)).forEach((button) => {
+    if (isReferenceSourceButton(button)) return;
+    if (button.__hoverFeedbackBound) return;
+    button.__hoverFeedbackBound = true;
+    const enterButton = (event) => applyHover({ hoverButton: button, relatedTarget: event.relatedTarget });
+    const leaveButton = (event) => removeHover({ hoverButton: button, relatedTarget: event.relatedTarget });
+    ["pointerenter", "mouseenter", "mouseover"].forEach((eventName) => {
+      button.addEventListener(eventName, enterButton, true);
+    });
+    ["pointermove", "mousemove"].forEach((eventName) => {
+      button.addEventListener(eventName, enterButton, true);
+    });
+    ["pointerleave", "mouseleave", "mouseout"].forEach((eventName) => {
+      button.addEventListener(eventName, leaveButton, true);
+    });
+  });
+
+  const referenceSourceButtons = [
+    "referenceFromSelection",
+    "referenceFromLayer",
+    "referenceFromLocal"
+  ].map((id) => document.getElementById(id)).filter(Boolean);
+  const referenceSourceMenu = document.getElementById("referenceSourceMenu");
+  if (referenceSourceMenu) {
+    const hoverIndicator = document.createElement("div");
+    hoverIndicator.setAttribute("aria-hidden", "true");
+    hoverIndicator.style.setProperty("position", "absolute", "important");
+    hoverIndicator.style.setProperty("display", "none", "important");
+    hoverIndicator.style.setProperty("box-sizing", "border-box", "important");
+    hoverIndicator.style.setProperty("border", "1px solid #58a879", "important");
+    hoverIndicator.style.setProperty("border-radius", "5px", "important");
+    hoverIndicator.style.setProperty("background", "rgba(216, 241, 223, 0.24)", "important");
+    hoverIndicator.style.setProperty("box-shadow", "0 1px 4px rgba(35, 88, 57, 0.24)", "important");
+    hoverIndicator.style.setProperty("pointer-events", "none", "important");
+    hoverIndicator.style.setProperty("z-index", "5002", "important");
+    referenceSourceMenu.appendChild(hoverIndicator);
+
+    const updateReferenceSourceHover = (event) => {
+      if (referenceSourceMenu.classList.contains("is-menu-hidden")) {
+        hoverIndicator.style.setProperty("display", "none", "important");
+        return;
+      }
+      const x = Number(event.clientX);
+      const y = Number(event.clientY);
+      let hoveredButton = findButton(event.target);
+      if (!referenceSourceButtons.includes(hoveredButton) &&
+        typeof document.elementFromPoint === "function") {
+        hoveredButton = findButton(document.elementFromPoint(x, y));
+      }
+      if (!referenceSourceButtons.includes(hoveredButton)) {
+        hoveredButton = referenceSourceButtons.find((button) => {
+          if (button.getAttribute("aria-disabled") === "true") return false;
+          const bounds = button.getBoundingClientRect();
+          return x >= bounds.left && x <= bounds.right && y >= bounds.top && y <= bounds.bottom;
+        }) || null;
+      }
+      if (!hoveredButton || hoveredButton.getAttribute("aria-disabled") === "true") {
+        hoverIndicator.style.setProperty("display", "none", "important");
+        return;
+      }
+      const menuBounds = referenceSourceMenu.getBoundingClientRect();
+      const buttonBounds = hoveredButton.getBoundingClientRect();
+      hoverIndicator.style.setProperty("left", `${buttonBounds.left - menuBounds.left}px`, "important");
+      hoverIndicator.style.setProperty("top", `${buttonBounds.top - menuBounds.top}px`, "important");
+      hoverIndicator.style.setProperty("width", `${buttonBounds.width}px`, "important");
+      hoverIndicator.style.setProperty("height", `${buttonBounds.height}px`, "important");
+      hoverIndicator.style.setProperty("display", "block", "important");
+    };
+    const clearReferenceSourceHover = () => {
+      hoverIndicator.style.setProperty("display", "none", "important");
+    };
+    ["pointermove", "mousemove"].forEach((eventName) => {
+      window.addEventListener(eventName, updateReferenceSourceHover, true);
+    });
+    ["pointerleave", "mouseleave"].forEach((eventName) => {
+      window.addEventListener(eventName, clearReferenceSourceHover, true);
+    });
+  }
+}
+
 function bindEvents() {
+  installButtonHoverFeedback();
   bindUxpCheckboxToggle(elements.precisionPlacementToggle, elements.precisionPlacement);
   bindUxpCheckboxToggle(elements.maskFeatherControl, elements.maskFeatherEnabled);
   bindUxpCheckboxToggle(elements.optimizePromptToggle, elements.optimizePromptBeforeRun);
+  bindUxpCheckboxToggle(elements.layerSelectionControl, elements.layerSelectionEnabled);
   elements.promptOptimizationKeep.addEventListener("click", () => {
     resolvePromptOptimizationReview(false).catch((error) => setStatus("error", "无法关闭提示词预览", error.message || error));
   });
@@ -14567,20 +15051,14 @@ function bindEvents() {
     }
   }, true);
   const bindReferenceSourceAction = (button, action) => {
-    let lastTriggeredAt = 0;
-    const invoke = (event) => {
+    button.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
-      const now = Date.now();
-      if (now - lastTriggeredAt < 350) return;
-      lastTriggeredAt = now;
       closeReferenceSourceMenu();
       Promise.resolve(action()).catch((error) => {
         setStatus("error", "参考图操作失败", error && (error.message || error));
       });
-    };
-    button.addEventListener("mousedown", invoke);
-    button.addEventListener("click", invoke);
+    });
   };
   bindReferenceSourceAction(elements.referenceFromSelection, () => capture("selection")());
   bindReferenceSourceAction(elements.referenceFromLayer, () => captureSelectedLayers());
@@ -14604,36 +15082,9 @@ function bindEvents() {
       setStatus("error", "无法清空参考图", error.message || error);
     });
   });
-  const closeReferenceMenuOnOutsidePress = (event) => {
-    if (elements.referenceSourceMenu.classList.contains("is-menu-hidden")) return;
-    // The opening click can be retargeted by UXP after the add tile repaints.
-    // Ignore only that very short window; later presses outside must dismiss.
-    if (Date.now() - referenceMenuOpenedAt < 80) return;
-    const path = typeof event.composedPath === "function" ? event.composedPath() : [];
-    const insideAdd = elements.referenceAddWrap.contains(event.target) || path.includes(elements.referenceAddWrap);
-    const menuBounds = elements.referenceSourceMenu.getBoundingClientRect();
-    const hasPointerPosition = Number.isFinite(Number(event.clientX)) && Number.isFinite(Number(event.clientY));
-    const pointerInsideMenu = hasPointerPosition &&
-      Number(event.clientX) >= menuBounds.left && Number(event.clientX) <= menuBounds.right &&
-      Number(event.clientY) >= menuBounds.top && Number(event.clientY) <= menuBounds.bottom;
-    const insideMenu = elements.referenceSourceMenu.contains(event.target) ||
-      path.includes(elements.referenceSourceMenu) || pointerInsideMenu;
-    if (!insideAdd && !insideMenu) closeReferenceSourceMenu();
-  };
-  document.addEventListener("mousedown", closeReferenceMenuOnOutsidePress, true);
-  document.addEventListener("pointerdown", closeReferenceMenuOnOutsidePress, true);
-  document.addEventListener("click", closeReferenceMenuOnOutsidePress);
-  // UXP may retarget document-level pointer events while the add tile repaints.
-  // The prompt is a stable editor surface, so close the menu directly when it
-  // receives focus or a pointer press.
-  const closeReferenceMenuFromPrompt = () => {
-    if (!elements.referenceSourceMenu.classList.contains("is-menu-hidden")) closeReferenceSourceMenu();
-  };
-  if (elements.prompt) {
-    elements.prompt.addEventListener("pointerdown", closeReferenceMenuFromPrompt, true);
-    elements.prompt.addEventListener("mousedown", closeReferenceMenuFromPrompt, true);
-    elements.prompt.addEventListener("focusin", closeReferenceMenuFromPrompt, true);
-  }
+  // This is a persistent inline source strip, not a dismissible overlay.
+  // Do not run outside-pointer handlers here: they measured its bounds on every click
+  // and called a helper that only re-applied the same visible styles.
   document.addEventListener("keydown", (event) => {
     const key = String(event.key || "").toLowerCase();
     if (key === "escape" || key === "esc") {
@@ -15048,37 +15499,32 @@ function bindEvents() {
       target = target.parentNode;
     }
   });
-  elements.productCategory.addEventListener("input", saveSettings);
-  elements.productPlatform.addEventListener("change", () => { saveSettings(); syncIslandSelects(); });
-  elements.productRetention.addEventListener("input", saveSettings);
-  elements.productBackgroundDescription.addEventListener("input", saveSettings);
-  elements.productComposition.addEventListener("change", () => { saveSettings(); syncIslandSelects(); });
+  elements.productCategory.addEventListener("input", scheduleSettingsSave);
+  elements.productPlatform.addEventListener("change", saveSettings);
+  elements.productRetention.addEventListener("input", scheduleSettingsSave);
+  elements.productBackgroundDescription.addEventListener("input", scheduleSettingsSave);
+  elements.productComposition.addEventListener("change", saveSettings);
   elements.productProtectBrand.addEventListener("click", () => {
     if (elements.productProtectBrand.disabled) return;
     setProductBrandProtected(!productBrandProtected());
     saveSettings();
   });
-  elements.productExtraPrompt.addEventListener("input", saveSettings);
+  elements.productExtraPrompt.addEventListener("input", scheduleSettingsSave);
   elements.productAspectRatio.addEventListener("change", () => {
     saveSettings();
-    syncIslandSelects();
-    updateResolvedSize();
-    renderBudgetSummary();
+    updateResolvedSize(true);
   });
   elements.productResolution.addEventListener("change", () => {
     saveSettings();
-    syncIslandSelects();
-    updateResolvedSize();
-    renderBudgetSummary();
+    updateResolvedSize(true);
   });
   elements.productGenerationCount.addEventListener("change", () => {
     saveSettings();
-    syncIslandSelects();
-    updateResolvedSize();
-    renderBudgetSummary();
+    updateResolvedSize(true);
   });
   elements.productRun.addEventListener("click", () => handleProductRun().catch((error) => setStatus("error", "商品图任务未启动", error.message || error)));
   document.addEventListener("click", (event) => {
+    if (!activeProductReferenceMenu) return;
     const inProductTile = elements.productMainReferenceTile.contains(event.target) || elements.productSceneReferenceTile.contains(event.target);
     if (!inProductTile) closeProductReferenceMenus();
   });
@@ -15201,15 +15647,22 @@ function bindEvents() {
     }
   });
   document.addEventListener("click", (event) => {
-    const insideOutfitTile = Array.from(document.querySelectorAll(".outfit-material-tile") || [])
-      .some((tile) => tile.contains(event.target));
-    if (!insideOutfitTile) closeOutfitMaterialMenus();
+    const active = activeOutfitMaterialTile;
+    if (!active) return;
+    const target = event.target;
+    const tile = target && typeof target.closest === "function"
+      ? target.closest(".outfit-material-tile")
+      : null;
+    const insideOutfitTile = Boolean(
+      tile && elements.outfitWorkspace && elements.outfitWorkspace.contains(tile)
+    );
+    if (!insideOutfitTile) closeOutfitMaterialMenu(active);
   });
   elements.outfitRun.addEventListener("click", () => {
     handleOutfitRun().catch((error) => setStatus("error", "模特换装无法运行", error.message || error));
   });
-  elements.outfitPrompt.addEventListener("input", saveSettings);
-  elements.outfitExtraPrompt.addEventListener("input", saveSettings);
+  elements.outfitPrompt.addEventListener("input", scheduleSettingsSave);
+  elements.outfitExtraPrompt.addEventListener("input", scheduleSettingsSave);
   elements.maskFeatherEnabled.addEventListener("change", saveSettings);
   elements.settingsMaskFeatherRadius.addEventListener("change", () => {
     syncMaskFeatherSetting();
@@ -15230,7 +15683,7 @@ function bindEvents() {
       return;
     }
     setStatus("working", `正在刷新 ${model.shortLabel} 价格`, "价格确认完成前仍可编辑参考图和提示词");
-    refreshLivePricing("model-change").then((result) => {
+    refreshLivePricingAfterPaint("model-change").then((result) => {
       if (!result || result.stale || selectedApiModel() !== model.apiModel) return;
       if (result.ok) {
         setStatus("success", `已切换到 ${model.shortLabel}`, "运行时会使用该渠道，并按该模型的实时价格核对");
@@ -15253,7 +15706,7 @@ function bindEvents() {
       return;
     }
     setStatus("working", `正在刷新 ${model.shortLabel} 价格`, "换装素材和补充要求仍可继续编辑");
-    refreshLivePricing("outfit-model-change").then((result) => {
+    refreshLivePricingAfterPaint("outfit-model-change").then((result) => {
       if (!result || result.stale || selectedApiModel() !== model.apiModel) return;
       setStatus(
         result.ok ? "success" : "warning",
@@ -15266,25 +15719,25 @@ function bindEvents() {
     if (elements.aspectRatio.value === "auto" && modelProvider(getSelectedModelConfig()) !== "volc") {
       elements.resolution.value = "1K";
     }
-    updateResolvedSize();
+    updateResolvedSize(true);
     saveSettings();
   });
   elements.resolution.addEventListener("change", () => {
-    updateResolvedSize();
+    updateResolvedSize(true);
     saveSettings();
   });
   elements.generationCount.addEventListener("change", () => {
-    updateResolvedSize();
+    updateResolvedSize(true);
     saveSettings();
   });
   elements.outfitResolution.addEventListener("change", () => {
     elements.resolution.value = elements.outfitResolution.value;
-    updateResolvedSize();
+    updateResolvedSize(true);
     saveSettings();
   });
   elements.outfitGenerationCount.addEventListener("change", () => {
     elements.generationCount.value = elements.outfitGenerationCount.value;
-    updateResolvedSize();
+    updateResolvedSize(true);
     saveSettings();
   });
   elements.precisionPlacement.addEventListener("change", () => {
@@ -15324,10 +15777,6 @@ function bindEvents() {
   bindResultPreviewWheelCapture("DOMMouseScroll");
   elements.resultPreviewViewport.addEventListener("mouseenter", focusResultPreviewViewport);
   elements.resultPreviewViewport.addEventListener("mousedown", beginResultPreviewPan);
-  document.addEventListener("mousemove", moveResultStagePan);
-  document.addEventListener("mouseup", endResultStagePan);
-  document.addEventListener("mousemove", moveResultPreviewPan);
-  document.addEventListener("mouseup", endResultPreviewPan);
   document.addEventListener("keydown", (event) => {
     if (!elements.taskDrawerOverlay.classList.contains("is-drawer-hidden")) {
       if (event.key === "Escape") closeTaskDrawer();
@@ -15583,7 +16032,13 @@ function bindEvents() {
   });
 
   window.addEventListener("unload", () => {
+    if (settingsSaveTimer !== null) {
+      clearTimeout(settingsSaveTimer);
+      settingsSaveTimer = null;
+      saveSettings();
+    }
     pluginDestroyed = true;
+    stopLocalModelProgressPolling();
     if (styleLibraryUpdater) styleLibraryUpdater.dispose();
     cancelPendingNetworkRequests();
     if (pricingRefreshTimer !== null) clearInterval(pricingRefreshTimer);
@@ -15621,7 +16076,159 @@ function bindEvents() {
   });
 }
 
+function installInteractionPerformanceDiagnostics() {
+  if (
+    typeof document.addEventListener !== "function" ||
+    typeof window.requestAnimationFrame !== "function"
+  ) return;
+
+  const now = () => (
+    typeof performance !== "undefined" && typeof performance.now === "function"
+      ? performance.now()
+      : Date.now()
+  );
+  const targetLabel = (target) => {
+    let element = target && target.nodeType === 3 ? target.parentNode : target;
+    if (!element || typeof element.closest !== "function") return "";
+    element = element.closest(
+      ".island-select-control, .island-select-menu, .island-select-option, " +
+      ".uxp-painted-button, textarea, input"
+    );
+    if (!element) return "";
+    return [
+      String(element.id || ""),
+      String(element.className || "").slice(0, 80)
+    ].filter(Boolean).join("#");
+  };
+  const measure = (kind, event, target, alwaysReport = false) => {
+    const startedAt = now();
+    const eventTime = Number(event && event.timeStamp);
+    const dispatchLagMs = eventTime > 0 && eventTime <= startedAt + 1000
+      ? Math.max(0, startedAt - eventTime)
+      : null;
+    const label = targetLabel(target || event && event.target);
+    Promise.resolve().then(() => {
+      const handlerMs = now() - startedAt;
+      window.requestAnimationFrame(() => {
+        const firstFrameMs = now() - startedAt;
+        window.requestAnimationFrame(() => {
+          const secondFrameMs = now() - startedAt;
+          const slow = kind === "hover"
+            ? dispatchLagMs > 35 || secondFrameMs > 70
+            : handlerMs > 12 || firstFrameMs > 40 || secondFrameMs > 70;
+          if (!slow && !alwaysReport) return;
+          console.info("[JX_UI_PERF]", JSON.stringify({
+            kind, target: label, dispatchLagMs: Math.round(dispatchLagMs || 0),
+            handlerMs: Math.round(handlerMs * 10) / 10,
+            firstFrameMs: Math.round(firstFrameMs),
+            secondFrameMs: Math.round(secondFrameMs)
+          }));
+        });
+      });
+    });
+  };
+
+  let promptInputSequence = 0;
+  document.addEventListener("input", (event) => {
+    const target = event.target;
+    if (!target || !/^(TEXTAREA|INPUT)$/.test(String(target.tagName || ""))) return;
+    promptInputSequence += 1;
+    if (promptInputSequence % 4 !== 0) return;
+    measure("input", event, target, true);
+  }, true);
+  document.addEventListener("click", (event) => {
+    const target = event.target && event.target.nodeType === 3
+      ? event.target.parentNode
+      : event.target;
+    if (!target || typeof target.closest !== "function") return;
+    const control = target.closest(
+      ".island-select-control, .island-select-menu, .island-select-option, .uxp-painted-button"
+    );
+    if (control) measure("click", event, control, true);
+  }, true);
+  document.addEventListener("pointerover", (event) => {
+    const target = event.target && event.target.nodeType === 3
+      ? event.target.parentNode
+      : event.target;
+    if (!target || typeof target.closest !== "function") return;
+    const control = target.closest(
+      ".island-select-control, .island-select-menu, .island-select-option, .uxp-painted-button"
+    );
+    if (control) measure("hover", event, control);
+  }, true);
+}
+
+function installClickPerformanceDiagnostics() {
+  if (typeof window.addEventListener !== "function") return;
+  const round = (value) => Math.round(value * 10) / 10;
+  const now = () => (typeof performance !== "undefined" && performance.now)
+    ? performance.now()
+    : Date.now();
+  let pointerDownAt = null;
+  let typingStartedAt = null;
+  let lastInputAt = 0;
+  let inputCount = 0;
+  let inputTotalMs = 0;
+  let inputMaxMs = 0;
+  let sequence = 0;
+
+  // Listen only during active typing and emit one compact report after idle.
+  document.addEventListener("input", (event) => {
+    const target = event.target;
+    if (!target || !/^(TEXTAREA|INPUT)$/.test(String(target.tagName || ""))) return;
+    const at = now();
+    if (typingStartedAt === null) typingStartedAt = at;
+    if (lastInputAt) {
+      const gap = at - lastInputAt;
+      inputTotalMs += gap;
+      inputMaxMs = Math.max(inputMaxMs, gap);
+      inputCount += 1;
+    }
+    lastInputAt = at;
+    const id = String(target.id || "");
+    setTimeout(() => {
+      if (lastInputAt !== at) return;
+      console.info("[JX_INPUT_PERF]", JSON.stringify({
+        field: id, chars: inputCount + 1,
+        typingWindowMs: round(at - typingStartedAt),
+        averageInterInputMs: inputCount ? round(inputTotalMs / inputCount) : null,
+        maxInterInputMs: inputCount ? round(inputMaxMs) : null
+      }));
+      typingStartedAt = null;
+      lastInputAt = 0;
+      inputCount = 0;
+      inputTotalMs = 0;
+      inputMaxMs = 0;
+    }, 1200);
+  }, true);
+
+  window.addEventListener("pointerdown", () => { pointerDownAt = now(); }, true);
+  window.addEventListener("pointerup", () => { pointerDownAt = null; }, true);
+  window.addEventListener("click", (event) => {
+    const clickAt = now();
+    const rawTarget = event.target;
+    const target = rawTarget && rawTarget.nodeType === 3 ? rawTarget.parentNode : rawTarget;
+    const sample = {
+      sequence: ++sequence,
+      targetId: String(target && target.id || ""),
+      targetClass: String(target && target.className || "").slice(0, 100),
+      pointerDownToClickMs: pointerDownAt === null ? null : round(clickAt - pointerDownAt),
+      clickToFirstFrameMs: null
+    };
+    Promise.resolve().then(() => {
+      if (typeof window.requestAnimationFrame !== "function") return;
+      window.requestAnimationFrame(() => {
+        sample.clickToFirstFrameMs = round(now() - clickAt);
+        console.info("[JX_CLICK_PERF_V3]", JSON.stringify(sample));
+      });
+    });
+  }, true);
+}
 async function initialize() {
+  console.info("[JX_PLUGIN_START]", UPDATE_CONFIG.currentVersion);
+  // Performance sampling was used during diagnosis. Keep it out of the
+  // production event path because it adds document-level input and click
+  // listeners plus animation-frame callbacks.
   replaceNativeButtons();
   cacheElements();
   // Build library categories before constructing the custom select control.
@@ -15648,11 +16255,15 @@ async function initialize() {
   await loadVolcImageApiKey();
   startPricingAutoRefresh();
   refreshLivePricing("startup").catch(() => {});
-  startLocalModelProgressPolling();
-  prepareLocalSelectionModels().catch((error) => {
-    console.warn("本地识别模型安装程序未启动", error);
-    setStatus("warning", "本地模型安装程序未启动", error.message || error);
-  });
+  prepareLocalSelectionModels()
+    .then(() => {
+      if (!pluginDestroyed) startLocalModelProgressPolling();
+    })
+    .catch((error) => {
+      if (pluginDestroyed) return;
+      console.warn("本地识别模型安装程序未启动", error);
+      setStatus("warning", "本地模型安装程序未启动", error.message || error);
+    });
   if (state.historyPersistenceError) {
     setStatus("warning", "本地生成历史读取不完整", state.historyPersistenceError);
   } else if (state.results.length) {

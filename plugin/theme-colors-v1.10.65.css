@@ -1,0 +1,17 @@
+/* Keep Photoshop's host theme from changing the plugin's authored controls. */
+:root,
+html,
+body,
+.app-shell {
+  color-scheme: light !important;
+}
+
+.app-shell button,
+.app-shell select,
+.app-shell .island-select-trigger,
+.app-shell .island-select-option {
+  color-scheme: light !important;
+  forced-color-adjust: none !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+}
